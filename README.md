@@ -40,9 +40,19 @@
 
 ---
 
-## 🖼️ 实机看板预览
+## 🖼️ 实机效果一览（Orca 三栏工作台 + 全屏 Web 看板）
 
-全屏本地 Web 看板（Obsidian Glass 深色主题，随 Orca 插件自动启动于 `http://127.0.0.1:3888`，零构建步骤、零前端依赖）：
+### 1. Orca 侧边栏插件 · 三栏多模型协同实战界面
+
+**左栏**自动按「总负责人 + 总控 ↳ 多职能子工作区」分组呈现独立 Git Worktree；**中栏**为当前角色调用 `team-hub` MCP 验收/合并工单的实时对话流；**右栏**为开箱即用的 **Team-Hub 编排面板**（实时 KPI、Epic 进度、自动唤醒开关、单主会话复用与网页总控热切换）：
+
+<div align="center">
+  <img src="docs/assets/orca-workspace-demo.png" alt="Team-Hub in Orca 3-Pane Workspace Preview" width="100%" />
+</div>
+
+### 2. 全屏本地 Web 看板（Obsidian Glass 深色主题）
+
+随 Orca 插件自动托管于 `http://127.0.0.1:3888`（脱离 Orca 也可通过 `npm run daemon` 独立运行），零构建步骤、零前端依赖：
 
 <div align="center">
   <img src="docs/assets/web-board-demo.png" alt="Team-Hub Web Dashboard Preview" width="100%" />

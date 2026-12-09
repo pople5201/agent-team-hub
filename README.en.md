@@ -40,7 +40,17 @@ We are open-sourcing the complete plugin and orchestration ledger with one candi
 
 ---
 
-## 🖼️ Web Dashboard Preview
+## 🖼️ Live Workspace & Dashboard Previews
+
+### 1. Orca 3-Pane Multi-Model Workspace + Sidebar Plugin
+
+**Left**: Auto-grouped Git Worktree hierarchy (`Lead` + `PM` ↳ specialist workers across Claude / Codex / Gemini). **Center**: Live PM/worker chat invoking `team-hub` MCP tools (`team_status`, `task_review`, `task_merge`). **Right**: Native **Team-Hub** orchestration sidebar with real-time KPIs, Epic progress, auto-wake toggles, primary-session reuse, and switchable Web-Lead bridge:
+
+<div align="center">
+  <img src="docs/assets/orca-workspace-demo.png" alt="Team-Hub in Orca 3-Pane Workspace Preview" width="100%" />
+</div>
+
+### 2. Full-Screen Local Web Dashboard (Obsidian Glass)
 
 Zero-build, dark Obsidian Glass local dashboard auto-hosted at `http://127.0.0.1:3888`:
 
