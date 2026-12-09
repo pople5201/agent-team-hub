@@ -18,7 +18,7 @@
   </p>
 
   <p>
-    ✨ <strong>Human × AI Co-Creation</strong> by <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> &amp; <strong>Antigravity (Google DeepMind AI)</strong> · <a href="AUTHORS.md">Authors</a>
+    ✨ <strong>Human × AI Co-Creation</strong> by <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> &amp; <a href="https://github.com/google-antigravity"><strong>Antigravity (@google-antigravity)</strong></a> · <a href="AUTHORS.md">Authors</a>
   </p>
 
   <p>
@@ -181,10 +181,27 @@ npm run validate:orca    # Validate Orca v2 plugin manifest
 
 **Agent Team-Hub** is a genuine **Human × AI Co-Creation**:
 
-| Creator | Role | Contributions |
-| :--- | :--- | :--- |
-| [**饭团🍙 (@pople5201)**](https://github.com/pople5201) | Founder & Product Architect | 3-tier AI dev team design, real-world multi-project battle-testing, product direction & UX iteration |
-| **Antigravity (Google DeepMind AI)** | AI Co-Creator & Engineering Partner | SQLite WAL ledger state machine, Stdio MCP server, Orca v2 plugin architecture, dual UI redesign & test suite co-authoring |
+<table>
+  <tr>
+    <td align="center" width="220">
+      <a href="https://github.com/pople5201">
+        <img src="https://github.com/pople5201.png?size=96" width="64" height="64" alt="饭团🍙" style="border-radius:50%;" /><br />
+        <strong>饭团🍙 (@pople5201)</strong>
+      </a><br />
+      <sub>Founder &amp; Product Architect</sub>
+    </td>
+    <td align="center" width="220">
+      <a href="https://github.com/google-antigravity">
+        <img src="https://github.com/google-antigravity.png?size=96" width="64" height="64" alt="Google Antigravity" style="border-radius:50%;" /><br />
+        <strong>Antigravity (@google-antigravity)</strong>
+      </a><br />
+      <sub>AI Co-Creator &amp; Engineering Partner</sub>
+    </td>
+  </tr>
+</table>
+
+- **饭团🍙 ([@pople5201](https://github.com/pople5201))**: 3-tier AI dev team design, real-world multi-project battle-testing, product direction & UX iteration.
+- **Antigravity ([@google-antigravity](https://github.com/google-antigravity))**: SQLite WAL ledger state machine, 11-tool Stdio MCP server, Orca v2 plug-and-play plugin, dual UI redesign & automated test suite co-authoring.
 
 See [AUTHORS.md](AUTHORS.md) for full credits. Community contributors and architectural critics are warmly welcome!
 

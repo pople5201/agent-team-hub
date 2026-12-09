@@ -18,7 +18,7 @@
   </p>
 
   <p>
-    ✨ <strong>联合共创（Human × AI Co-Creation）</strong>：由 <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> 与 <strong>Antigravity (Google DeepMind AI)</strong> 共同打造 · <a href="AUTHORS.md">创作者名单</a>
+    ✨ <strong>联合共创（Human × AI Co-Creation）</strong>：由 <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> 与 <a href="https://github.com/google-antigravity"><strong>Antigravity (@google-antigravity)</strong></a> 共同打造 · <a href="AUTHORS.md">创作者名单</a>
   </p>
 
   <p>
@@ -283,10 +283,27 @@ npm run sync:github -- "feat: your commit message"
 
 本项目是一次真实落地的 **Human × AI 联合共创（Co-Creation）**：
 
-| 创作者 | 角色 | 主要贡献 |
-| :--- | :--- | :--- |
-| [**饭团🍙 (@pople5201)**](https://github.com/pople5201) | 发起人 & 产品架构师 | 提出三层研发团队协作理念、实战多项目压测验证、核心产品决策与交互打磨 |
-| **Antigravity (Google DeepMind AI)** | AI 联合创作者 & 工程搭档 | SQLite WAL 状态机账本、Stdio MCP 服务、Orca v2 插件架构、双端 UI 重构与自动化测试套件协同实现 |
+<table>
+  <tr>
+    <td align="center" width="220">
+      <a href="https://github.com/pople5201">
+        <img src="https://github.com/pople5201.png?size=96" width="64" height="64" alt="饭团🍙" style="border-radius:50%;" /><br />
+        <strong>饭团🍙 (@pople5201)</strong>
+      </a><br />
+      <sub>发起人 &amp; 产品架构师</sub>
+    </td>
+    <td align="center" width="220">
+      <a href="https://github.com/google-antigravity">
+        <img src="https://github.com/google-antigravity.png?size=96" width="64" height="64" alt="Google Antigravity" style="border-radius:50%;" /><br />
+        <strong>Antigravity (@google-antigravity)</strong>
+      </a><br />
+      <sub>AI 联合创作者 &amp; 工程搭档</sub>
+    </td>
+  </tr>
+</table>
+
+- **饭团🍙 ([@pople5201](https://github.com/pople5201))**：提出三层研发团队协作理念、实战多项目压测验证、核心产品决策与交互打磨。
+- **Antigravity ([@google-antigravity](https://github.com/google-antigravity))**：协同设计并实现 SQLite WAL 状态机账本、11 工具 Stdio MCP 服务、Orca v2 便携插件、双端 UI 重构与 32 项自动化测试套件。
 
 详细共创记录见 [AUTHORS.md](AUTHORS.md)。也欢迎更多开发者加入共创，提交 PR 或在 [Discussions](../../discussions) 中贡献你的多 Agent 工程实践！
 
