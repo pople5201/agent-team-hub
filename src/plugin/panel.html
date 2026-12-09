@@ -1,0 +1,2973 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Team-Hub</title>
+    <style>
+      :root {
+        --th-accent: #4f46e5;
+        --th-accent-hover: #4338ca;
+        --th-success: #16a34a;
+        --th-warn: #d97706;
+        --th-danger: #dc2626;
+        --th-radius: 10px;
+        --th-radius-sm: 7px;
+        --th-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --th-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07);
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        padding: 12px 11px 18px;
+        font-family: var(--orca-font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--orca-foreground);
+        background: var(--orca-background);
+        -webkit-font-smoothing: antialiased;
+      }
+      .stack { display: flex; flex-direction: column; gap: 10px; }
+      .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .title {
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .muted { color: var(--orca-muted-foreground); font-size: 11px; line-height: 1.45; }
+      .mono { font-family: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 10.5px; }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      select, button, input, textarea {
+        font: inherit;
+        color: var(--orca-foreground);
+        background: var(--orca-card);
+        border: 1px solid color-mix(in srgb, var(--orca-border) 88%, transparent);
+        border-radius: var(--th-radius-sm);
+        padding: 5px 9px;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+      }
+      select:focus, input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--th-accent);
+        box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--th-accent) 18%, transparent);
+      }
+      select, button { cursor: pointer; }
+      button:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--orca-foreground) 5%, var(--orca-card));
+        border-color: color-mix(in srgb, var(--orca-foreground) 22%, var(--orca-border));
+      }
+      button:active:not(:disabled) { transform: translateY(0.5px); }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      select, input, textarea { width: 100%; }
+      textarea { min-height: 58px; resize: vertical; }
+      button.primary {
+        background: linear-gradient(180deg, #5b54f6 0%, var(--th-accent) 100%);
+        color: #ffffff;
+        border-color: var(--th-accent);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      button.primary:hover:not(:disabled) {
+        background: linear-gradient(180deg, #4f46e5 0%, var(--th-accent-hover) 100%);
+        border-color: var(--th-accent-hover);
+      }
+      button.danger {
+        color: var(--th-danger);
+        background: color-mix(in srgb, var(--th-danger) 5%, var(--orca-card));
+        border-color: color-mix(in srgb, var(--th-danger) 28%, var(--orca-border));
+      }
+      button.danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--th-danger) 12%, var(--orca-card));
+        border-color: color-mix(in srgb, var(--th-danger) 60%, transparent);
+      }
+      button.sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; font-weight: 500; }
+      .notice {
+        padding: 8px 10px;
+        border-radius: var(--th-radius-sm);
+        border: 1px solid color-mix(in srgb, var(--th-accent) 30%, var(--orca-border));
+        border-left: 3px solid var(--th-accent);
+        background: color-mix(in srgb, var(--th-accent) 7%, var(--orca-card));
+        font-size: 11px;
+        font-weight: 500;
+        box-shadow: var(--th-shadow-xs);
+      }
+      .notice.err {
+        border-color: color-mix(in srgb, var(--th-danger) 35%, var(--orca-border));
+        border-left-color: var(--th-danger);
+        background: color-mix(in srgb, var(--th-danger) 7%, var(--orca-card));
+        color: var(--th-danger);
+      }
+      .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .kpi {
+        background: var(--orca-card);
+        border: 1px solid color-mix(in srgb, var(--orca-border) 85%, transparent);
+        border-radius: var(--th-radius);
+        padding: 8px 6px 7px;
+        text-align: center;
+        box-shadow: var(--th-shadow-xs);
+      }
+      .kpi-val {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .kpi-val.danger { color: var(--th-danger); }
+      .kpi-lbl { font-size: 10px; color: var(--orca-muted-foreground); margin-top: 3px; font-weight: 500; }
+      .card {
+        background: var(--orca-card);
+        color: var(--orca-card-foreground, var(--orca-foreground));
+        border: 1px solid color-mix(in srgb, var(--orca-border) 85%, transparent);
+        border-radius: var(--th-radius);
+        padding: 10px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        box-shadow: var(--th-shadow-xs);
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+      .card:hover {
+        border-color: color-mix(in srgb, var(--orca-foreground) 16%, var(--orca-border));
+        box-shadow: var(--th-shadow-sm);
+      }
+      .card.alert {
+        border-color: color-mix(in srgb, var(--th-danger) 38%, var(--orca-border));
+        border-left: 3px solid var(--th-danger);
+      }
+      .card.wizard {
+        border-color: color-mix(in srgb, var(--th-accent) 45%, var(--orca-border));
+        border-left: 3px solid var(--th-accent);
+        background: color-mix(in srgb, var(--th-accent) 3%, var(--orca-card));
+      }
+      .op-drawer {
+        margin-top: 2px;
+        padding: 9px;
+        border-radius: var(--th-radius-sm);
+        border: 1px solid color-mix(in srgb, var(--orca-border) 75%, transparent);
+        background: color-mix(in srgb, var(--orca-muted, var(--orca-background)) 55%, var(--orca-background));
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .check-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        padding: 5px 8px;
+        border: 1px solid color-mix(in srgb, var(--orca-border) 80%, transparent);
+        border-radius: 6px;
+        background: var(--orca-card);
+        cursor: pointer;
+      }
+      .check-item input { width: auto; margin: 0; accent-color: var(--th-accent); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        border: 1px solid color-mix(in srgb, var(--orca-border) 80%, transparent);
+        background: color-mix(in srgb, var(--orca-foreground) 4%, var(--orca-card));
+        color: var(--orca-foreground);
+        line-height: 1.35;
+      }
+      .pill.accent {
+        border-color: color-mix(in srgb, var(--th-accent) 35%, transparent);
+        background: color-mix(in srgb, var(--th-accent) 10%, var(--orca-card));
+        color: var(--th-accent);
+      }
+      .pill.danger {
+        border-color: color-mix(in srgb, var(--th-danger) 35%, transparent);
+        background: color-mix(in srgb, var(--th-danger) 10%, var(--orca-card));
+        color: var(--th-danger);
+      }
+      .pill.warn {
+        border-color: color-mix(in srgb, var(--th-warn) 38%, transparent);
+        background: color-mix(in srgb, var(--th-warn) 11%, var(--orca-card));
+        color: var(--th-warn);
+      }
+      .session-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--orca-foreground) 3%, var(--orca-background));
+        border: 1px solid color-mix(in srgb, var(--orca-border) 70%, transparent);
+        font-size: 11px;
+      }
+      .inline-alert {
+        padding: 7px 9px;
+        border-radius: 7px;
+        font-size: 11px;
+        border: 1px solid color-mix(in srgb, var(--th-danger) 30%, var(--orca-border));
+        border-left: 3px solid var(--th-danger);
+        color: var(--orca-foreground);
+        background: color-mix(in srgb, var(--th-danger) 6%, var(--orca-card));
+      }
+      .inline-alert.warn {
+        border-color: color-mix(in srgb, var(--th-warn) 32%, var(--orca-border));
+        border-left-color: var(--th-warn);
+        color: var(--orca-foreground);
+        background: color-mix(in srgb, var(--th-warn) 7%, var(--orca-card));
+      }
+      .session-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        border: 1px solid color-mix(in srgb, var(--orca-border) 80%, transparent);
+        background: var(--orca-card);
+      }
+      .session-item.is-primary {
+        border-color: color-mix(in srgb, var(--th-accent) 45%, transparent);
+        background: color-mix(in srgb, var(--th-accent) 5%, var(--orca-card));
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3px;
+        background: color-mix(in srgb, var(--orca-foreground) 5%, var(--orca-background));
+        padding: 3px;
+        border-radius: 9px;
+        border: 1px solid color-mix(in srgb, var(--orca-border) 70%, transparent);
+      }
+      .tab {
+        border: none;
+        background: transparent;
+        padding: 5px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--orca-muted-foreground);
+        border-radius: 6px;
+        box-shadow: none;
+      }
+      .tab:hover:not(.active) {
+        background: color-mix(in srgb, var(--orca-foreground) 4%, transparent);
+        color: var(--orca-foreground);
+      }
+      .tab.active {
+        background: var(--orca-card);
+        color: var(--orca-foreground);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      }
+      .progress {
+        width: 100%;
+        height: 6px;
+        background: color-mix(in srgb, var(--orca-foreground) 8%, var(--orca-background));
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress > div {
+        height: 100%;
+        background: linear-gradient(90deg, var(--th-accent), #10b981);
+        border-radius: 999px;
+        transition: width 240ms ease;
+      }
+      .comment-item {
+        padding: 6px 8px;
+        border-radius: 7px;
+        background: var(--orca-card);
+        border: 1px solid color-mix(in srgb, var(--orca-border) 75%, transparent);
+        font-size: 11px;
+      }
+      .empty {
+        padding: 20px 14px;
+        text-align: center;
+        border: 1px dashed color-mix(in srgb, var(--orca-border) 90%, transparent);
+        border-radius: var(--th-radius);
+        color: var(--orca-muted-foreground);
+        background: color-mix(in srgb, var(--orca-foreground) 2%, var(--orca-card));
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <div class="between">
+        <span class="title">Team-Hub 团队编排</span>
+        <div class="row">
+          <button id="newProjBtn" class="primary sm">+ 建项目</button>
+          <button id="sweepBtn" class="sm" title="回收超时 UTC 租约">回收</button>
+          <button id="refreshBtn" class="sm" title="立即刷新">刷新</button>
+        </div>
+      </div>
+
+      <div id="notice" class="notice" hidden></div>
+      <div id="worktreeLayoutActions" class="row" aria-label="团队工作区层级" hidden>
+        <button class="sm" data-layout="grouped" title="各项目的总负责人和总控在顶级，执行岗位挂到各自的总控下">全部按总控分组</button>
+        <button class="sm" data-layout="flat" title="把所有团队岗位放回顶级">全部恢复平级</button>
+      </div>
+      <div id="runtimeAnomalyBanner" hidden></div>
+      <div id="humanDecisionBanner" hidden></div>
+      <div id="webPushBanner" hidden></div>
+      <div id="mcpBanner" hidden></div>
+      <div id="setupWizard" hidden></div>
+
+      <div class="row" style="flex-wrap:nowrap">
+        <select id="projectSelect" aria-label="选择项目" style="flex:1;min-width:0"></select>
+        <button id="delProjBtn" class="danger sm" title="从 Team-Hub 移除当前项目" hidden>删除</button>
+      </div>
+      <div id="delProjConfirm" hidden></div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kProg">0</div><div class="kpi-lbl">执行中</div></div>
+        <div class="kpi"><div class="kpi-val" id="kRev">0</div><div class="kpi-lbl">待验收</div></div>
+        <div class="kpi"><div class="kpi-val" id="kMerged">0</div><div class="kpi-lbl">已合并</div></div>
+        <div class="kpi"><div class="kpi-val danger" id="kLead">0</div><div class="kpi-lbl">待裁决</div></div>
+      </div>
+
+      <div id="epicBox"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="roles">成员</button>
+        <button class="tab" data-tab="sessions">会话管理</button>
+        <button class="tab" data-tab="tasks">工单流</button>
+        <button class="tab" data-tab="decisions">规范</button>
+      </div>
+
+      <div id="content" class="stack"></div>
+
+      <div class="between" style="padding-top:4px;border-top:1px solid var(--orca-border)">
+        <span class="mono muted" id="utcLabel">UTC --</span>
+        <button id="openWebBtn" class="primary sm">打开全屏 Web 看板</button>
+      </div>
+    </div>
+
+    <script>
+      const FALLBACK_CATALOG = {
+        agents: [
+          { id: 'antigravity', name: 'Antigravity' },
+          { id: 'claude', name: 'Claude Code' },
+          { id: 'codex', name: 'Codex' },
+          { id: 'grok', name: 'Grok' },
+        ],
+        models_by_agent: { antigravity: [], claude: [], codex: [], grok: [] },
+        effort_levels: [
+          { id: '', label: '默认（跟随模型）' },
+          { id: 'low', label: 'Low（轻量）' },
+          { id: 'medium', label: 'Medium（均衡）' },
+          { id: 'high', label: 'High（深度）' },
+          { id: 'xhigh', label: 'XHigh（超强）' },
+          { id: 'max', label: 'Max（极限）' },
+        ],
+        templates: [],
+      };
+
+      const ui = {
+        projects: [],
+        orcaProjects: [],
+        catalog: FALLBACK_CATALOG,
+        focusedWorkspace: null,
+        selectedProjectId: null,
+        board: null,
+        webBoardUrl: 'http://127.0.0.1:3888',
+        autoWakeEnabled: true,
+        autoPushToWeb: true,
+        pendingHumanDecisions: [],
+        pendingWebPushes: [],
+        runtimeAnomalies: [],
+        egoWebTabs: [],
+        egoWebTabsLoading: false,
+        egoWebTabsRole: null,
+        mcpStatus: null,
+        tab: 'roles',
+        showWizard: false,
+        showAddCustom: false,
+        showDepSync: false,
+        changingWorktreeLayout: false,
+        showDelProjConfirm: false,
+        confirmDelRole: null,
+        wizardOrcaProjectId: null,
+        wizardManualPath: '',
+        wizardCheckedRolesByTpl: {},
+        wizardTemplateId: 'web_site',
+        wizardAgent: 'antigravity',
+        wizardModel: '',
+        wizardEffort: '',
+        wizardSurface: 'chat',
+        deferredRefresh: false,
+        expandedTaskId: null,
+        expandedRole: null,
+        bindPickerRole: null,
+        bindPickerSessions: [],
+        bindPickerLoading: false,
+        showClosedInPicker: false,
+        historyPreview: null,
+        confirmDelSessionId: null,
+        sessionsData: null,
+        sessionsLoading: false,
+        sessionsScope: 'project',
+        sessionsIncludeEmpty: false,
+        confirmBulkClean: false,
+        sessionMgrHistory: null,
+        busy: false,
+      };
+
+      function cleanSnippet(text, maxLen = 46) {
+        const s = String(text || '')
+          .replace(/[*`#>]+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!s) return '';
+        return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
+      }
+
+      function fmtBytes(bytes) {
+        const b = Number(bytes || 0);
+        if (!Number.isFinite(b) || b <= 0) return '0 KB';
+        if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB';
+        if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+        return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+      }
+
+      async function loadSessionsTab() {
+        ui.sessionsLoading = true;
+        if (ui.tab === 'sessions') render();
+        try {
+          ui.sessionsData = await orca.plugin.request('team-hub.listSessions', {
+            projectId: ui.selectedProjectId || null,
+            scope: ui.sessionsScope,
+            includeEmpty: ui.sessionsIncludeEmpty,
+          }, { timeoutMs: 20000 });
+        } catch (err) {
+          showNotice('加载会话管理列表失败：' + (err?.message || String(err)), true);
+        } finally {
+          ui.sessionsLoading = false;
+          if (ui.tab === 'sessions') render();
+        }
+      }
+
+      function fmtRelTime(isoStr) {
+        if (!isoStr) return '未调用';
+        const ms = Date.parse(isoStr);
+        if (Number.isNaN(ms)) return String(isoStr).slice(11, 16);
+        const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (diffSec < 60) return '刚刚';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return diffMin + 'm 前';
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return diffHr + 'h 前';
+        const diffDay = Math.floor(diffHr / 24);
+        return diffDay + 'd 前';
+      }
+
+      function esc(v) {
+        return String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showNotice(text, isErr) {
+        const el = document.getElementById('notice');
+        el.textContent = text;
+        el.className = 'notice' + (isErr ? ' err' : '');
+        el.hidden = false;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.hidden = true; }, 4500);
+      }
+
+      function showProvisionNotice(text, layout) {
+        const issue = layout?.error || layout?.failed?.[0]?.reason || layout?.skipped?.[0]?.reason;
+        showNotice(issue ? text + '。工作区层级待处理（' + issue + '）' : text, Boolean(issue));
+      }
+
+      function getAgents() {
+        return (ui.catalog && ui.catalog.agents && ui.catalog.agents.length)
+          ? ui.catalog.agents
+          : FALLBACK_CATALOG.agents;
+      }
+
+      function getModelsForAgent(agentId) {
+        return (ui.catalog && ui.catalog.models_by_agent && ui.catalog.models_by_agent[agentId]) || [];
+      }
+
+      function getEffortLevels() {
+        return (ui.catalog && ui.catalog.effort_levels && ui.catalog.effort_levels.length)
+          ? ui.catalog.effort_levels
+          : FALLBACK_CATALOG.effort_levels;
+      }
+
+      function getTemplates() {
+        if (ui.catalog && ui.catalog.templates && ui.catalog.templates.length) return ui.catalog.templates;
+        if (ui.board && ui.board.templates && ui.board.templates.length) return ui.board.templates;
+        return [];
+      }
+
+      function buildAgentOptions(selectedAgent) {
+        const agents = getAgents();
+        const hasSel = agents.some(a => a.id === selectedAgent);
+        const list = hasSel || !selectedAgent ? agents : [...agents, { id: selectedAgent, name: selectedAgent }];
+        return list.map(a =>
+          '<option value="' + esc(a.id) + '"' + (a.id === selectedAgent ? ' selected' : '') + '>' +
+          esc(a.name && a.name !== a.id ? (a.name + ' (' + a.id + ')') : a.id) + '</option>'
+        ).join('');
+      }
+
+      function buildModelOptions(agentId, selectedModel) {
+        const models = getModelsForAgent(agentId);
+        const known = models.some(m => m.id === selectedModel);
+        let html = '<option value=""' + (!selectedModel ? ' selected' : '') + '>默认（由 Agent 决定）</option>';
+        html += models.map(m =>
+          '<option value="' + esc(m.id) + '"' + (m.id === selectedModel ? ' selected' : '') + '>' +
+          esc(m.label || m.id) + '</option>'
+        ).join('');
+        if (selectedModel && !known) {
+          html += '<option value="' + esc(selectedModel) + '" selected>自定义: ' + esc(selectedModel) + '</option>';
+        }
+        return html;
+      }
+
+      function buildEffortOptions(selectedEffort) {
+        return getEffortLevels().map(ef =>
+          '<option value="' + esc(ef.id) + '"' + ((selectedEffort || '') === ef.id ? ' selected' : '') + '>' +
+          esc(ef.label) + '</option>'
+        ).join('');
+      }
+
+      function bindAgentModelPair(agentSel, modelSel, modelInput) {
+        if (!agentSel || !modelSel || !modelInput) return;
+        agentSel.addEventListener('change', () => {
+          const nextAgent = agentSel.value;
+          modelSel.innerHTML = buildModelOptions(nextAgent, '');
+          modelInput.value = '';
+        });
+        modelSel.addEventListener('change', () => {
+          modelInput.value = modelSel.value;
+        });
+      }
+
+      function renderWizard() {
+        const box = document.getElementById('setupWizard');
+        if (!ui.showWizard) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        box.hidden = false;
+
+        const templates = getTemplates();
+        const activeTpl = templates.find(t => t.id === ui.wizardTemplateId) || templates[0] || { id: 'web_site', name: '单网站构建', description: '', roles: [] };
+        ui.wizardTemplateId = activeTpl.id;
+
+        if (!ui.wizardOrcaProjectId || (ui.wizardOrcaProjectId !== '__manual__' && !ui.orcaProjects.some(p => p.id === ui.wizardOrcaProjectId))) {
+          ui.wizardOrcaProjectId = ui.focusedWorkspace?.orcaProjectId || ui.orcaProjects[0]?.id || '__manual__';
+        }
+        const savedChecked = ui.wizardCheckedRolesByTpl[activeTpl.id];
+
+        const orcaOpts = ui.orcaProjects.map(p => {
+          const tag = p.initialized ? ' (已接入)' : '';
+          const sel = ui.wizardOrcaProjectId === p.id ? ' selected' : '';
+          return '<option value="' + esc(p.id) + '"' + sel + '>' + esc(p.name + tag) + '</option>';
+        });
+        orcaOpts.push('<option value="__manual__"' + (ui.wizardOrcaProjectId === '__manual__' ? ' selected' : '') + '>手动填写本地 Git 仓库路径…</option>');
+
+        const tplOpts = templates.map(t =>
+          '<option value="' + esc(t.id) + '"' + (t.id === activeTpl.id ? ' selected' : '') + '>' +
+          esc(t.name) + ' (' + (t.roles?.length || 0) + '岗)</option>'
+        ).join('');
+
+        box.innerHTML =
+          '<div class="card wizard">' +
+            '<div class="between"><strong>一键新建团队项目</strong><button id="closeWizBtn" class="sm">关闭</button></div>' +
+            '<div class="muted">按职能角色建工作区，不锁死任何模型；默认打开 Orca 原生对话模式（非黑框 CLI）。</div>' +
+            '<div class="field"><span class="muted">1. 选择 Git 仓库</span>' +
+              '<select id="wizOrcaProj">' + orcaOpts.join('') + '</select>' +
+              '<input id="wizManualPath" placeholder="/绝对路径/你的Git仓库" value="' + esc(ui.wizardManualPath || '') + '" ' + (ui.wizardOrcaProjectId !== '__manual__' ? 'hidden' : '') + ' />' +
+            '</div>' +
+            '<div class="field"><span class="muted">2. 项目类型模板</span>' +
+              '<select id="wizTpl">' + tplOpts + '</select>' +
+              '<span class="muted">' + esc(activeTpl.description || '') + '</span>' +
+            '</div>' +
+            '<div class="grid2">' +
+              '<div class="field"><span class="muted">3. 默认启动界面</span>' +
+                '<select id="wizSurface">' +
+                  '<option value="chat"' + (ui.wizardSurface !== 'terminal' ? ' selected' : '') + '>💬 对话模式 (Chat)</option>' +
+                  '<option value="terminal"' + (ui.wizardSurface === 'terminal' ? ' selected' : '') + '>⌨️ 命令行 (Terminal)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="field"><span class="muted">4. 默认 Agent</span>' +
+                '<select id="wizAgent">' + buildAgentOptions(ui.wizardAgent) + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid2">' +
+              '<div class="field"><span class="muted">5. 默认具体模型</span>' +
+                '<select id="wizModelSel">' + buildModelOptions(ui.wizardAgent, ui.wizardModel) + '</select>' +
+                '<input id="wizModelInput" placeholder="可手填任意模型 ID" value="' + esc(ui.wizardModel) + '" />' +
+              '</div>' +
+              '<div class="field"><span class="muted">6. 默认思考强度</span>' +
+                '<select id="wizEffort">' + buildEffortOptions(ui.wizardEffort) + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="field"><span class="muted">7. 选择初始职能角色（建好后可单独改模型或再新增角色）</span>' +
+              '<div class="check-grid">' +
+                (activeTpl.roles || []).map(r => {
+                  const isChecked = Array.isArray(savedChecked)
+                    ? savedChecked.includes(r.role)
+                    : r.default_checked !== false;
+                  return '<label class="check-item" title="' + esc(r.description || '') + '">' +
+                    '<input type="checkbox" class="wiz-role" value="' + esc(r.role) + '"' + (isChecked ? ' checked' : '') + ' />' +
+                    '<span>' + esc(r.label) + '</span>' +
+                  '</label>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<button id="wizCreateBtn" class="primary">一键创建团队工作区</button>' +
+          '</div>';
+
+        const projSel = document.getElementById('wizOrcaProj');
+        const manualInput = document.getElementById('wizManualPath');
+        const tplSel = document.getElementById('wizTpl');
+        const surfaceSel = document.getElementById('wizSurface');
+        const agentSel = document.getElementById('wizAgent');
+        const modelSel = document.getElementById('wizModelSel');
+        const modelInput = document.getElementById('wizModelInput');
+        const effortSel = document.getElementById('wizEffort');
+
+        projSel.addEventListener('change', () => {
+          ui.wizardOrcaProjectId = projSel.value;
+          manualInput.hidden = projSel.value !== '__manual__';
+        });
+        manualInput.addEventListener('input', () => {
+          ui.wizardManualPath = manualInput.value;
+        });
+        box.querySelectorAll('.wiz-role').forEach(cb => {
+          cb.addEventListener('change', () => {
+            ui.wizardCheckedRolesByTpl[activeTpl.id] = [...box.querySelectorAll('.wiz-role:checked')].map(el => el.value);
+          });
+        });
+        tplSel.addEventListener('change', () => {
+          ui.wizardTemplateId = tplSel.value;
+          renderWizard();
+        });
+        surfaceSel.addEventListener('change', () => { ui.wizardSurface = surfaceSel.value; });
+        agentSel.addEventListener('change', () => {
+          ui.wizardAgent = agentSel.value;
+          ui.wizardModel = '';
+          modelSel.innerHTML = buildModelOptions(ui.wizardAgent, '');
+          modelInput.value = '';
+        });
+        modelSel.addEventListener('change', () => {
+          ui.wizardModel = modelSel.value;
+          modelInput.value = modelSel.value;
+        });
+        modelInput.addEventListener('input', () => { ui.wizardModel = modelInput.value.trim(); });
+        effortSel.addEventListener('change', () => { ui.wizardEffort = effortSel.value; });
+
+        document.getElementById('closeWizBtn').addEventListener('click', () => {
+          ui.showWizard = false;
+          renderWizard();
+        });
+        document.getElementById('wizCreateBtn').addEventListener('click', async () => {
+          if (ui.busy) return;
+          const roles = [...document.querySelectorAll('.wiz-role:checked')].map(el => el.value);
+          if (roles.length === 0) return showNotice('请至少勾选 1 个职能角色', true);
+
+          const selVal = projSel.value;
+          const payload = {
+            templateId: ui.wizardTemplateId,
+            roles,
+            defaultAgent: agentSel.value,
+            defaultModel: modelInput.value.trim(),
+            defaultEffort: effortSel.value,
+            defaultSurface: surfaceSel.value,
+          };
+          if (selVal && selVal !== '__manual__') {
+            payload.orcaProjectId = selVal;
+          } else {
+            const p = manualInput.value.trim();
+            if (!p) return showNotice('请填写本地 Git 仓库路径', true);
+            payload.repoPath = p;
+          }
+
+          ui.busy = true;
+          const btn = document.getElementById('wizCreateBtn');
+          btn.textContent = '正在创建工作区…';
+          btn.disabled = true;
+          try {
+            const created = await orca.plugin.request('team-hub.provisionProject', payload, { timeoutMs: 90000 });
+            ui.showWizard = false;
+            ui.selectedProjectId = created.project_id;
+            showProvisionNotice('已准备 ' + (created.members?.length || 0) + ' 个团队工作区', created.worktree_layout);
+            await loadAll();
+          } catch (err) {
+            showNotice('创建失败：' + (err?.message || String(err)), true);
+          } finally {
+            ui.busy = false;
+            renderWizard();
+          }
+        });
+      }
+
+      function isActivelyEditingInside(el) {
+        if (!el) return false;
+        const active = document.activeElement;
+        if (!active || !el.contains(active)) return false;
+        return ['INPUT', 'SELECT', 'TEXTAREA'].includes(active.tagName);
+      }
+
+      function hasOpenContentForm() {
+        return Boolean(
+          ui.expandedRole ||
+          ui.showAddCustom ||
+          ui.showDepSync ||
+          ui.expandedTaskId ||
+          isActivelyEditingInside(document.getElementById('content'))
+        );
+      }
+
+      function updateRefreshButtonHint() {
+        const btn = document.getElementById('refreshBtn');
+        if (!btn) return;
+        btn.textContent = ui.deferredRefresh ? '刷新 ●' : '刷新';
+        btn.title = ui.deferredRefresh ? '有新动态（为防打断配置已暂缓刷新，点此或保存后立即更新）' : '立即刷新';
+      }
+
+      function renderRuntimeAnomalyBanner() {
+        const box = document.getElementById('runtimeAnomalyBanner');
+        if (!box) return;
+        const list = ui.runtimeAnomalies || [];
+        if (list.length === 0) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML = list.map(a => {
+          const taskTag = (a.blocked_task_ids && a.blocked_task_ids.length > 0)
+            ? '<span class="pill danger">阻塞 ' + esc(a.blocked_task_ids.join(', ')) + '</span>'
+            : '';
+          return '<div class="card alert" style="border-width:2px;background:rgba(229,72,77,0.08)">' +
+            '<div class="between">' +
+              '<strong>🚨【' + esc(a.project_name || a.project_id) + ' · ' + esc(a.role_label || a.role) + '】' + esc(a.title || '模型调用异常') + '</strong>' +
+              '<span class="pill danger">' + esc(a.badge || '异常停摆') + '</span>' +
+            '</div>' +
+            '<div class="row">' +
+              '<span class="pill">' + esc(a.provider || 'antigravity') + (a.model ? ' / ' + esc(a.model) : '') + '</span>' +
+              '<span class="mono muted">#' + esc(a.short_id || '') + '</span>' +
+              taskTag +
+            '</div>' +
+            '<div class="muted" style="color:var(--orca-destructive,#e5484d);word-break:break-word">' + esc(a.message || '') + '</div>' +
+            '<div class="row">' +
+              '<button class="primary sm anom-jump-btn" data-project-id="' + esc(a.project_id) + '" data-role="' + esc(a.role) + '">跳去对话切模型</button>' +
+              '<button class="sm anom-cfg-btn" data-project-id="' + esc(a.project_id) + '" data-role="' + esc(a.role) + '">面板改模型</button>' +
+              '<button class="sm anom-rewake-btn" data-project-id="' + esc(a.project_id) + '" data-role="' + esc(a.role) + '">已换模型，立即重唤醒</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        box.querySelectorAll('.anom-jump-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await orca.plugin.request('team-hub.focusPrimarySession', {
+                projectId: btn.dataset.projectId,
+                role: btn.dataset.role,
+              });
+              showNotice('已跳转到异常对话窗口，切换有额度的模型后点「立即重唤醒」即可');
+            } catch {
+              try {
+                await orca.plugin.request('team-hub.openMember', {
+                  projectId: btn.dataset.projectId,
+                  role: btn.dataset.role,
+                });
+              } catch (err2) {
+                showNotice(err2?.message || String(err2), true);
+              }
+            }
+          });
+        });
+        box.querySelectorAll('.anom-cfg-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.dataset.projectId;
+            const role = btn.dataset.role;
+            ui.tab = 'roles';
+            document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'roles'));
+            ui.expandedRole = role;
+            if (pid && pid !== ui.selectedProjectId) {
+              ui.selectedProjectId = pid;
+              await loadAll({ background: false });
+            } else {
+              render();
+            }
+          });
+        });
+        box.querySelectorAll('.anom-rewake-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = '重唤醒中…';
+            try {
+              const res = await orca.plugin.request('team-hub.rewakeRole', {
+                projectId: btn.dataset.projectId,
+                role: btn.dataset.role,
+              }, { timeoutMs: 25000 });
+              showNotice(res.woken ? '已重新唤醒该角色继续执行待办工单' : '已加入待投递队列（等待目标会话就绪）');
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice('重唤醒失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+              btn.textContent = '已换模型，立即重唤醒';
+            }
+          });
+        });
+      }
+
+      function renderWebPushBanner() {
+        const box = document.getElementById('webPushBanner');
+        if (!box) return;
+        const list = ui.pendingWebPushes || [];
+        if (list.length === 0) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML = list.map(w =>
+          '<div class="card" style="border-left:3px solid var(--th-warn);background:color-mix(in srgb, var(--th-warn) 6%, var(--orca-card))">' +
+            '<div class="between">' +
+              '<strong>📨【' + esc(w.project_name || w.project_id) + ' · ' + esc(w.role_label || w.role) + '】' + esc(w.queued_count) + ' 条汇报待推送到网页</strong>' +
+              '<span class="pill warn">🌐 ' + esc(w.platform || '网页备用') + '</span>' +
+            '</div>' +
+            '<div class="muted">' +
+              (w.web_chat_url
+                ? '目标网页: ' + esc(cleanSnippet(w.web_chat_url, 60))
+                : '⚠️ 尚未绑定专属链接（多项目同用网页时请先点「🔗 绑定网页」防止串台）') +
+            '</div>' +
+            '<div class="row">' +
+              (!w.web_chat_url
+                ? '<button class="primary sm banner-web-bind-btn" data-project-id="' + esc(w.project_id) + '" data-role="' + esc(w.role) + '">🔗 绑定网页</button>'
+                : '') +
+              '<button class="' + (w.web_chat_url ? 'primary ' : '') + 'sm banner-web-push-btn" data-project-id="' + esc(w.project_id) + '" data-role="' + esc(w.role) + '">📨 一键推送到网页</button>' +
+              '<button class="sm banner-web-switch-orca-btn" data-project-id="' + esc(w.project_id) + '" data-role="' + esc(w.role) + '">🔄 切回 Orca</button>' +
+              '<button class="sm banner-web-dismiss-btn" data-project-id="' + esc(w.project_id) + '" data-role="' + esc(w.role) + '" title="已在网页处理完毕？清空这批待推提示">清空</button>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+
+        box.querySelectorAll('.banner-web-bind-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.dataset.projectId;
+            const role = btn.dataset.role;
+            ui.selectedProjectId = pid;
+            ui.activeTab = 'roles';
+            ui.expandedRole = role;
+            ui.egoWebTabsRole = role;
+            ui.egoWebTabsLoading = true;
+            ui.egoWebTabs = [];
+            await loadAll({ background: false });
+            try {
+              const res = await orca.plugin.request('team-hub.listEgoWebChats', {}, { timeoutMs: 25000 });
+              ui.egoWebTabs = res.tabs || [];
+            } catch (err) {
+              showNotice('读取 Ego 网页标签失败：' + (err?.message || String(err)), true);
+              ui.egoWebTabs = [];
+            } finally {
+              ui.egoWebTabsLoading = false;
+              render();
+            }
+          });
+        });
+        box.querySelectorAll('.banner-web-dismiss-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              const res = await orca.plugin.request('team-hub.dismissWebQueue', {
+                projectId: btn.dataset.projectId,
+                role: btn.dataset.role,
+              });
+              showNotice('已清空 ' + (res.cleared || 0) + ' 条旧待推通知');
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice('清空失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+            }
+          });
+        });
+
+        box.querySelectorAll('.banner-web-push-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            const orig = btn.textContent;
+            btn.textContent = '推送到 Ego 中…';
+            try {
+              const res = await orca.plugin.request('team-hub.pushToWebChat', {
+                projectId: btn.dataset.projectId,
+                role: btn.dataset.role,
+              }, { timeoutMs: 35000 });
+              if (res.sent) {
+                showNotice('已推送至网页【' + (res.title || res.platform || 'Gemini') + '】（含 ' + (res.bundled_count || 0) + ' 条待办汇报）');
+                await loadAll({ background: false });
+              } else {
+                showNotice(res.error || '未能发送到网页对话', true);
+                btn.disabled = false;
+                btn.textContent = orig;
+              }
+            } catch (err) {
+              showNotice('网页推送失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+              btn.textContent = orig;
+            }
+          });
+        });
+        box.querySelectorAll('.banner-web-switch-orca-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              await orca.plugin.request('team-hub.setRoleChatChannel', {
+                projectId: btn.dataset.projectId,
+                role: btn.dataset.role,
+                chatChannel: 'orca',
+              }, { timeoutMs: 25000 });
+              showNotice('已切回 Orca 原主会话（队列消息已自动续传）');
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice('切换失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      function renderHumanDecisionBanner({ skipIfEditing = false } = {}) {
+        const box = document.getElementById('humanDecisionBanner');
+        if (!box) return;
+        if (skipIfEditing && isActivelyEditingInside(box)) return;
+
+        const list = ui.pendingHumanDecisions || [];
+        if (list.length === 0) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML = list.map(d => {
+          const optsHtml = (d.options && d.options.length > 0)
+            ? '<div class="row">' +
+                d.options.map(opt =>
+                  '<button class="primary sm hdec-opt-btn" data-project-id="' + esc(d.project_id) + '" data-decision-id="' + esc(d.id) + '" data-option="' + esc(opt) + '">✅ ' + esc(opt) + '</button>'
+                ).join('') +
+              '</div>'
+            : '';
+          return '<div class="card alert" style="border-width:2px;background:rgba(229,72,77,0.06)">' +
+            '<div class="between">' +
+              '<strong>🙋【' + esc(d.project_name || d.project_id) + ' · ' + esc(d.role_label || d.role) + '】等你拿主意</strong>' +
+              '<span class="pill danger">' + esc(fmtRelTime(d.created_at)) + '</span>' +
+            '</div>' +
+            '<div style="line-height:1.45;word-break:break-word">' + esc(d.question) + '</div>' +
+            optsHtml +
+            '<div class="row" style="flex-wrap:nowrap">' +
+              '<input class="hdec-reply-input" id="hdecIn-' + esc(d.id) + '" placeholder="直接输入你的决定，一步发回总负责人…" style="flex:1;min-width:0" />' +
+              '<button class="primary sm hdec-send-btn" data-project-id="' + esc(d.project_id) + '" data-decision-id="' + esc(d.id) + '">发送</button>' +
+            '</div>' +
+            '<div class="row">' +
+              '<button class="sm hdec-jump-btn" data-project-id="' + esc(d.project_id) + '" data-role="' + esc(d.role) + '">跳去对话查看全文</button>' +
+              '<button class="sm hdec-dismiss-btn" data-project-id="' + esc(d.project_id) + '" data-decision-id="' + esc(d.id) + '">已处理 / 忽略</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        box.querySelectorAll('.hdec-opt-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              await orca.plugin.request('team-hub.replyHumanDecision', {
+                projectId: btn.dataset.projectId,
+                decisionId: btn.dataset.decisionId,
+                chosenOption: btn.dataset.option,
+              }, { timeoutMs: 25000 });
+              showNotice('已把你的选择发给总负责人：' + btn.dataset.option);
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice('发送失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+            }
+          });
+        });
+        box.querySelectorAll('.hdec-send-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const did = btn.dataset.decisionId;
+            const inputEl = document.getElementById('hdecIn-' + did);
+            const text = inputEl?.value?.trim() || '';
+            if (!text) return showNotice('请先输入你的决定或直接点击上方选项', true);
+            btn.disabled = true;
+            btn.textContent = '发送中…';
+            try {
+              await orca.plugin.request('team-hub.replyHumanDecision', {
+                projectId: btn.dataset.projectId,
+                decisionId: did,
+                replyText: text,
+              }, { timeoutMs: 25000 });
+              showNotice('已将你的决定直接发回总负责人主会话');
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice('发送失败：' + (err?.message || String(err)), true);
+              btn.disabled = false;
+              btn.textContent = '发送';
+            }
+          });
+        });
+        box.querySelectorAll('.hdec-jump-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.dataset.projectId;
+            const role = btn.dataset.role;
+            try {
+              if (pid && pid !== ui.selectedProjectId) {
+                ui.selectedProjectId = pid;
+              }
+              await orca.plugin.request('team-hub.focusPrimarySession', {
+                projectId: pid,
+                role,
+              });
+              showNotice('已跳转到 ' + role + ' 对话窗口');
+            } catch (err) {
+              try {
+                await orca.plugin.request('team-hub.openMember', { projectId: pid, role });
+              } catch (err2) {
+                showNotice(err2?.message || err?.message || String(err), true);
+              }
+            }
+          });
+        });
+        box.querySelectorAll('.hdec-dismiss-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              await orca.plugin.request('team-hub.dismissHumanDecision', {
+                projectId: btn.dataset.projectId,
+                decisionId: btn.dataset.decisionId,
+              });
+              showNotice('已标记为已处理');
+              await loadAll({ background: false });
+            } catch (err) {
+              showNotice(err?.message || String(err), true);
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      function renderMcpBanner() {
+        const box = document.getElementById('mcpBanner');
+        const st = ui.mcpStatus;
+        if (!st || !st.stale_count) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        const pids = (st.stale_processes || []).map(p => p.pid).join(', ');
+        box.hidden = false;
+        box.innerHTML =
+          '<div class="card alert">' +
+            '<strong>MCP 工具已更新（检测到 ' + esc(st.stale_count) + ' 个旧进程）</strong>' +
+            '<div class="muted">已打开的老对话仍连着旧版 MCP（PID: ' + esc(pids) + '），看不到新增工具或新字段。请重启旧进程，并重载/新开老对话以生效最新工具。</div>' +
+            '<div class="row">' +
+              '<button id="restartMcpBtn" class="danger sm">重启旧 MCP 进程</button>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('restartMcpBtn').onclick = async () => {
+          const btn = document.getElementById('restartMcpBtn');
+          btn.disabled = true;
+          btn.textContent = '重启中…';
+          try {
+            const res = await orca.plugin.request('team-hub.restartStaleMcp', {});
+            showNotice('已停止 ' + (res.killed_pids?.length || 0) + ' 个旧版 MCP 进程，请重载或新开老对话以接入最新工具');
+            await loadAll();
+          } catch (err) {
+            showNotice('重启失败：' + (err?.message || String(err)), true);
+            btn.disabled = false;
+            btn.textContent = '重启旧 MCP 进程';
+          }
+        };
+      }
+
+      function renderDeleteProjectConfirm() {
+        const box = document.getElementById('delProjConfirm');
+        const delBtn = document.getElementById('delProjBtn');
+        const curProj = ui.projects.find(p => p.project_id === ui.selectedProjectId);
+        delBtn.hidden = !curProj;
+
+        if (!ui.showDelProjConfirm || !curProj) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML =
+          '<div class="card alert">' +
+            '<strong>确认从 Team-Hub 移除「' + esc(curProj.name) + '」？</strong>' +
+            '<div class="muted">仅移除团队编排记录与本地 SQLite 账本，绝不会删除你的源代码仓库。</div>' +
+            '<label class="check-item"><input type="checkbox" id="delProjWts" checked />同时清理该项目残留的团队工作区</label>' +
+            '<div class="row">' +
+              '<button id="confirmDelProjBtn" class="danger sm">确认删除项目</button>' +
+              '<button id="cancelDelProjBtn" class="sm">取消</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('cancelDelProjBtn').onclick = () => {
+          ui.showDelProjConfirm = false;
+          renderDeleteProjectConfirm();
+        };
+        document.getElementById('confirmDelProjBtn').onclick = async () => {
+          const btn = document.getElementById('confirmDelProjBtn');
+          btn.disabled = true;
+          btn.textContent = '正在移除…';
+          try {
+            const deleteWorktrees = Boolean(document.getElementById('delProjWts')?.checked);
+            await orca.plugin.request('team-hub.deleteProject', {
+              projectId: curProj.project_id,
+              deleteWorktrees,
+            }, { timeoutMs: 30000 });
+            ui.showDelProjConfirm = false;
+            ui.selectedProjectId = null;
+            showNotice('已移除项目「' + curProj.name + '」');
+            await loadAll();
+          } catch (err) {
+            showNotice('移除失败：' + (err?.message || String(err)), true);
+            btn.disabled = false;
+            btn.textContent = '确认删除项目';
+          }
+        };
+      }
+
+      let bgRefreshTimer = null;
+      function scheduleBackgroundRefresh() {
+        if (bgRefreshTimer) clearTimeout(bgRefreshTimer);
+        bgRefreshTimer = setTimeout(() => {
+          bgRefreshTimer = null;
+          void loadAll({ background: true });
+        }, 600);
+      }
+
+      async function loadAll({ background = false } = {}) {
+        const content = document.getElementById('content');
+        try {
+          const overview = await orca.plugin.request('team-hub.projects', {});
+          ui.projects = overview.projects || [];
+          ui.orcaProjects = overview.orca_projects || [];
+          document.getElementById('worktreeLayoutActions').hidden = !ui.orcaProjects.some(project => project.team_project_id);
+          if (overview.catalog) ui.catalog = overview.catalog;
+          ui.focusedWorkspace = overview.focused_workspace || null;
+          ui.webBoardUrl = overview.web_board_url || 'http://127.0.0.1:3888';
+          ui.autoWakeEnabled = overview.auto_wake_enabled !== false;
+          ui.autoPushToWeb = overview.auto_push_to_web !== false;
+          ui.pendingHumanDecisions = overview.pending_human_decisions || [];
+          ui.pendingWebPushes = overview.pending_web_pushes || [];
+          ui.runtimeAnomalies = overview.runtime_anomalies || [];
+          ui.mcpStatus = overview.mcp_status || null;
+          renderRuntimeAnomalyBanner();
+          renderHumanDecisionBanner({ skipIfEditing: background });
+          renderWebPushBanner();
+          renderMcpBanner();
+          document.getElementById('utcLabel').textContent = 'UTC ' + (overview.utc_now || '').slice(11, 19) + 'Z';
+
+          const select = document.getElementById('projectSelect');
+          if (ui.projects.length === 0) {
+            select.innerHTML = '<option value="">暂无已接入项目 — 点右上角「+ 建项目」</option>';
+            ui.selectedProjectId = null;
+            ui.board = null;
+            ui.showDelProjConfirm = false;
+            ui.showWizard = true;
+            renderDeleteProjectConfirm();
+            const wizEl = document.getElementById('setupWizard');
+            if (!background || !wizEl || wizEl.childElementCount === 0) {
+              renderWizard();
+            }
+            renderEmpty();
+            return;
+          }
+
+          if (!ui.selectedProjectId || !ui.projects.some(p => p.project_id === ui.selectedProjectId)) {
+            const focusedMatch = ui.projects.find(p => p.project_id === overview.focused_project_id);
+            ui.selectedProjectId = focusedMatch ? focusedMatch.project_id : ui.projects[0].project_id;
+          }
+
+          if (!background || !isActivelyEditingInside(select.parentElement)) {
+            select.innerHTML = ui.projects
+              .map(p => {
+                const tag = p.project_id === overview.focused_project_id ? ' ★' : '';
+                return '<option value="' + esc(p.project_id) + '"' +
+                  (p.project_id === ui.selectedProjectId ? ' selected' : '') + '>' +
+                  esc(p.name + tag) + '</option>';
+              })
+              .join('');
+          }
+
+          ui.board = await orca.plugin.request('team-hub.board', {
+            projectId: ui.selectedProjectId,
+            sweep: !background,
+          });
+          document.getElementById('utcLabel').textContent = 'UTC ' + (ui.board.utc_now || '').slice(11, 19) + 'Z';
+          renderDeleteProjectConfirm();
+
+          // CRITICAL FIX (Problem #2): NEVER rebuild an open `+ 建项目` wizard during background auto-refresh!
+          const wizBox = document.getElementById('setupWizard');
+          if (!background || !ui.showWizard || !wizBox || wizBox.childElementCount === 0) {
+            renderWizard();
+          }
+
+          // CRITICAL FIX (Problem #2): NEVER wipe open `配置 / 记忆`, `+ 自定义角色`, `同步依赖`, or active inputs during background auto-refresh!
+          if (background && hasOpenContentForm()) {
+            const c = ui.board.counts || {};
+            document.getElementById('kProg').textContent = String(c.IN_PROGRESS || 0);
+            document.getElementById('kRev').textContent = String(c.IN_REVIEW || 0);
+            document.getElementById('kMerged').textContent = String(c.MERGED || 0);
+            document.getElementById('kLead').textContent = String(c.NEEDS_LEAD || 0);
+            ui.deferredRefresh = true;
+            updateRefreshButtonHint();
+            return;
+          }
+
+          ui.deferredRefresh = false;
+          updateRefreshButtonHint();
+          render({ skipEpicIfEditing: background });
+        } catch (err) {
+          if (!background) {
+            ui.board = null;
+            document.getElementById('kProg').textContent = '0';
+            document.getElementById('kRev').textContent = '0';
+            document.getElementById('kMerged').textContent = '0';
+            document.getElementById('kLead').textContent = '0';
+            document.getElementById('epicBox').innerHTML = '';
+            content.innerHTML = '<div class="empty">加载出错: ' + esc(err?.message || String(err)) + '</div>';
+          }
+        }
+      }
+
+      function renderEmpty() {
+        document.getElementById('kProg').textContent = '0';
+        document.getElementById('kRev').textContent = '0';
+        document.getElementById('kMerged').textContent = '0';
+        document.getElementById('kLead').textContent = '0';
+        document.getElementById('epicBox').innerHTML = '';
+        document.getElementById('content').innerHTML =
+          '<div class="empty">使用上方「一键新建团队项目」选定模板与默认模型后，点总负责人（Lead）的「启动对话」即可直接开工。</div>';
+      }
+
+      function render({ skipEpicIfEditing = false } = {}) {
+        if (!ui.board) return renderEmpty();
+        const c = ui.board.counts || {};
+        document.getElementById('kProg').textContent = String(c.IN_PROGRESS || 0);
+        document.getElementById('kRev').textContent = String(c.IN_REVIEW || 0);
+        document.getElementById('kMerged').textContent = String(c.MERGED || 0);
+        document.getElementById('kLead').textContent = String(c.NEEDS_LEAD || 0);
+
+        const epics = ui.board.epics || [];
+        const epicBox = document.getElementById('epicBox');
+        if (skipEpicIfEditing && isActivelyEditingInside(epicBox)) {
+          // keep epic review note input intact
+        } else if (epics.length > 0) {
+          const e = epics[0];
+          const epicTasks = (ui.board.tasks || []).filter(t => t.epic_id === e.id);
+          const epicActive = epicTasks.filter(t => t.status !== 'CANCELLED');
+          const epicMerged = epicActive.filter(t => t.status === 'MERGED').length;
+          const epicRemaining = Math.max(0, epicActive.length - epicMerged);
+          const pct = epicActive.length > 0 ? Math.round((epicMerged / epicActive.length) * 100) : 0;
+          const canReviewEpic = e.status === 'READY_FOR_LEAD';
+          const statusLabelMap = {
+            OPEN: '待拆单',
+            IN_PROGRESS: '进行中',
+            READY_FOR_LEAD: '待终审',
+            APPROVED: '已通过',
+            REJECTED: '已打回',
+            ARCHIVED: '已归档',
+          };
+          const statusCls = e.status === 'READY_FOR_LEAD' ? 'pill accent'
+            : (e.status === 'APPROVED' ? 'pill accent' : 'pill');
+
+          const parts = [];
+          const eProg = epicActive.filter(t => t.status === 'IN_PROGRESS').length;
+          const eRev = epicActive.filter(t => t.status === 'IN_REVIEW' || t.status === 'APPROVED').length;
+          const eWait = epicActive.filter(t => t.status === 'PENDING' || t.status === 'CHANGES_REQUESTED').length;
+          const eLead = epicActive.filter(t => t.status === 'NEEDS_LEAD').length;
+          if (eProg > 0) parts.push(eProg + ' 执行中');
+          if (eRev > 0) parts.push(eRev + ' 待验收');
+          if (eWait > 0) parts.push(eWait + ' 排队/返工');
+          if (eLead > 0) parts.push(eLead + ' 待裁决');
+
+          const epicFooterHtml = canReviewEpic
+            ? '<div class="op-drawer">' +
+                '<input id="panelEpicNote" placeholder="应急人工终审备注（日常由总负责人 Lead 向你汇报确认）" />' +
+                '<div class="row">' +
+                  '<button id="panelEpicApprove" class="primary sm">通过 Epic</button>' +
+                  '<button id="panelEpicReject" class="danger sm">打回 Epic</button>' +
+                '</div>' +
+              '</div>'
+            : (e.status === 'IN_PROGRESS' && epicRemaining > 0
+                ? '<div class="muted">还有 <strong>' + esc(epicRemaining) + '</strong> 张工单未合并' +
+                    (parts.length ? '（' + esc(parts.join(' · ')) + '）' : '') +
+                    '，全部合并后自动开放终审。</div>'
+                : (e.status === 'OPEN'
+                    ? '<div class="muted">等待总控（PM）拆单分派，拆单后自动进入执行。</div>'
+                    : ''));
+
+          epicBox.innerHTML =
+            '<div class="card">' +
+              '<div class="between">' +
+                '<strong class="mono">' + esc(e.id) + '</strong>' +
+                '<span class="' + statusCls + '">' + esc(statusLabelMap[e.status] || e.status) + '</span>' +
+              '</div>' +
+              '<div><strong>' + esc(e.title) + '</strong></div>' +
+              '<div class="muted mono">集成分支: ' + esc(e.integration_branch) + ' · 本期 ' + esc(epicMerged) + '/' + esc(epicActive.length) + ' (' + pct + '%)</div>' +
+              '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
+              epicFooterHtml +
+            '</div>';
+
+          const appBtn = document.getElementById('panelEpicApprove');
+          const rejBtn = document.getElementById('panelEpicReject');
+          if (appBtn) {
+            appBtn.onclick = async () => {
+              try {
+                const note = document.getElementById('panelEpicNote')?.value || '';
+                await orca.plugin.request('team-hub.reviewEpic', {
+                  projectId: ui.selectedProjectId,
+                  epicId: e.id,
+                  verdict: 'approve',
+                  note,
+                });
+                showNotice('Epic 已通过');
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            };
+          }
+          if (rejBtn) {
+            rejBtn.onclick = async () => {
+              try {
+                const note = document.getElementById('panelEpicNote')?.value || '面板打回重修';
+                await orca.plugin.request('team-hub.reviewEpic', {
+                  projectId: ui.selectedProjectId,
+                  epicId: e.id,
+                  verdict: 'reject',
+                  note,
+                });
+                showNotice('Epic 已打回 IN_PROGRESS');
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            };
+          }
+        } else {
+          epicBox.innerHTML = '<div class="card"><span class="muted">尚未立项 Epic — 点下方「总负责人 → 启动对话」直接聊天发需求即可。</span></div>';
+        }
+
+        const content = document.getElementById('content');
+
+        if (ui.tab === 'roles') {
+          const members = ui.board.members || [];
+          const customFormHtml = ui.showAddCustom
+            ? '<div class="card wizard">' +
+                '<div class="between"><strong>新增自定义职能角色</strong><button id="closeCustomBtn" class="sm">收起</button></div>' +
+                '<div class="grid2">' +
+                  '<div class="field"><span class="muted">角色 ID (英文小写)</span><input id="cRole" placeholder="如: data_etl / i18n" /></div>' +
+                  '<div class="field"><span class="muted">显示名称</span><input id="cLabel" placeholder="如: 数据清洗 / 多语言" /></div>' +
+                '</div>' +
+                '<div class="field"><span class="muted">岗位职责说明</span><input id="cDesc" placeholder="描述该角色负责什么工作" /></div>' +
+                '<div class="grid2">' +
+                  '<div class="field"><span class="muted">启动模式</span>' +
+                    '<select id="cSurface"><option value="chat" selected>💬 对话模式 (Chat)</option><option value="terminal">⌨️ 命令行 (Terminal)</option></select>' +
+                  '</div>' +
+                  '<div class="field"><span class="muted">Agent</span><select id="cAgent">' + buildAgentOptions('antigravity') + '</select></div>' +
+                '</div>' +
+                '<div class="grid2">' +
+                  '<div class="field"><span class="muted">具体模型</span>' +
+                    '<select id="cModelSel">' + buildModelOptions('antigravity', '') + '</select>' +
+                    '<input id="cModelInput" placeholder="可手填任意模型 ID" />' +
+                  '</div>' +
+                  '<div class="field"><span class="muted">思考强度</span><select id="cEffort">' + buildEffortOptions('') + '</select></div>' +
+                '</div>' +
+                '<div class="row">' +
+                  '<label class="check-item"><input type="checkbox" id="cShot" />需截图验收</label>' +
+                '</div>' +
+                '<button id="submitCustomBtn" class="primary sm">创建角色与工作区</button>' +
+              '</div>'
+            : '';
+
+          const depCfg = ui.board.dep_sync_config || { mode: 'symlink', paths: [] };
+          const depSyncHtml = ui.showDepSync
+            ? '<div class="card wizard">' +
+                '<div class="between"><strong>Worktree 依赖缓存复用</strong><button id="closeDepBtn" class="sm">收起</button></div>' +
+                '<div class="muted">自动扫描主仓库被 .gitignore 忽略的 node_modules（最深 6 层）与自定义路径，免去每个 worktree 重复 npm install。</div>' +
+                '<div class="field"><span class="muted">复用模式</span>' +
+                  '<select id="depModeSel">' +
+                    '<option value="symlink"' + (depCfg.mode === 'symlink' ? ' selected' : '') + '>只读软链 symlink（默认，零空间、毫秒级）</option>' +
+                    '<option value="clone"' + (depCfg.mode === 'clone' ? ' selected' : '') + '>APFS 写时复制 clone（macOS 独立可写）</option>' +
+                    '<option value="off"' + (depCfg.mode === 'off' ? ' selected' : '') + '>关闭自动复用</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="field"><span class="muted">额外共享路径（每行一个，相对主仓库根目录，可留空自动扫描）</span>' +
+                  '<textarea id="depPathsInput" placeholder="例如：\napps/web/node_modules\n.venv">' + esc((depCfg.paths || []).join('\n')) + '</textarea>' +
+                '</div>' +
+                '<button id="runDepSyncBtn" class="primary sm">保存并立即同步全部工作区</button>' +
+              '</div>'
+            : '';
+
+          const headerBar =
+            '<div class="row" style="justify-content:space-between">' +
+              '<div class="row">' +
+                '<button id="toggleAutoWakeBtn" class="sm ' + (ui.autoWakeEnabled ? 'primary' : '') + '" title="立项/派单/提交/合并后 ~2s 自动唤醒下游对话">自动唤醒: ' + (ui.autoWakeEnabled ? '开' : '关') + '</button>' +
+                '<button id="toggleAutoWebPushBtn" class="sm ' + (ui.autoPushToWeb ? 'primary' : '') + '" title="网页备用角色有新汇报时，自动推入专用空间 team-hub-gemini-leads（绝不接管个人空间 0，遇生成中/草稿自动礼让重试）">自动推网页: ' + (ui.autoPushToWeb ? '开' : '关') + '</button>' +
+                '<button id="reconcileWakeBtn" class="sm" title="立即巡检存量 OPEN Epic / 待验 / 就绪工单并补唤醒空闲角色">补唤醒待办</button>' +
+                '<button id="toggleDepSyncBtn" class="sm" title="复用主仓库 node_modules 与依赖缓存到所有 worktree">同步依赖</button>' +
+              '</div>' +
+              '<button id="toggleCustomBtn" class="sm">' + (ui.showAddCustom ? '取消新增' : '+ 自定义角色') + '</button>' +
+            '</div>';
+
+          const cardsHtml = members.map(m => {
+            const expanded = ui.expandedRole === m.role;
+            const bindPickerOpen = ui.bindPickerRole === m.role;
+            const confirmingDel = ui.confirmDelRole === m.role;
+            const surf = m.preferred_surface === 'terminal' ? 'terminal' : 'chat';
+            const surfLabel = surf === 'terminal' ? '⌨️ CLI' : '💬 对话';
+            const isGov = Boolean(m.is_governance_role || m.role === 'lead' || m.role === 'pm');
+            const isWebEgo = m.chat_channel === 'web_ego';
+            const anomaly = !isWebEgo && m.runtime_anomaly && m.runtime_anomaly.has_error ? m.runtime_anomaly : null;
+            const statusText = anomaly
+              ? (anomaly.badge || '🚨 异常停摆')
+              : m.live_state
+                ? ({ working: '执行中', waiting: '等待回复', blocked: '等待确认', done: '空闲' }[m.live_state] || m.live_state)
+                : m.provisioned
+                  ? (m.heartbeat ? m.heartbeat.status : '就绪')
+                  : (m.worktree_missing ? '工作区已删' : '未建工作区');
+            const statusClass = (m.worktree_missing || anomaly) ? 'pill danger' : (m.live_state === 'working' ? 'pill accent' : 'pill');
+            const showLiveDiff = Boolean(m.live_agent && m.live_agent !== (m.preferred_agent || 'antigravity'));
+            const pInfo = m.primary_session_info || null;
+            const openTabs = Array.isArray(m.open_workspace_sessions) ? m.open_workspace_sessions : [];
+            const hasOtherOpenTab = Boolean((!pInfo || pInfo.tab_closed) && openTabs.length > 0);
+            const trulyClosedNoOpenTab = Boolean(pInfo && pInfo.tab_closed && openTabs.length === 0);
+            const drift = m.config_drift || { drifted: false, reasons: [] };
+            const queuedCount = Number(m.pending_delivery_count || 0);
+            const cardAlert = Boolean(
+              anomaly ||
+              m.needs_human_session_bind ||
+              m.needs_web_ego_push ||
+              (!isWebEgo && trulyClosedNoOpenTab) ||
+              (isGov && !isWebEgo && !hasOtherOpenTab && pInfo && pInfo.tab_open && drift.drifted)
+            );
+
+            // Pure read-only context size pill (no threshold, no compaction, no warnings)
+            const ctxPillHtml =
+              !hasOtherOpenTab && m.current_k !== null && m.current_k !== undefined
+                ? '<span class="pill" title="Antigravity 当前上下文只读参考 (input+cache_read)">上下文 ' + esc(m.current_k) + 'K</span>'
+                : '';
+
+            // Primary session strip: plain-Chinese, human-readable status (never cry "closed" if left sidebar already has an open conversation!)
+            const sessionStripHtml = m.provisioned
+              ? '<div class="session-strip">' +
+                  (pInfo && pInfo.tab_open
+                    ? '<span title="完整主会话 ID: ' + esc(pInfo.session_id) + (pInfo.preview ? ' · 最新回复: ' + esc(cleanSnippet(pInfo.preview, 80)) : '') + '">' +
+                        '🟢 主会话 <strong class="mono">#' + esc(pInfo.short_id) + '</strong> · ' + esc(fmtRelTime(pInfo.last_used_at)) +
+                      '</span>'
+                    : hasOtherOpenTab
+                      ? '<span style="color:var(--th-warn)"><strong>待同步绑定</strong> · 左侧已打开 ' + esc(openTabs.length) + ' 个对话</span>'
+                      : trulyClosedNoOpenTab
+                        ? '<span class="muted">上次对话 <strong class="mono">#' + esc(pInfo.short_id) + '</strong> 左侧已关（记录保留）</span>'
+                        : '<span class="muted">主会话: <strong>未绑定</strong>' + (isGov ? '（打开对话后点绑定）' : '（首次派单时建立）') + '</span>') +
+                  '<div class="row" style="gap:4px">' +
+                    ctxPillHtml +
+                    (queuedCount > 0
+                      ? '<span class="pill ' + (m.needs_human_session_bind ? 'danger' : 'warn') + '">待投递 ' + esc(queuedCount) + '</span>'
+                      : '') +
+                  '</div>' +
+                '</div>'
+              : '';
+
+            // Inline alerts: ONE crisp plain-Chinese action card — zero double-alert clutter, zero unexplained hex hashes!
+            const firstOpen = openTabs[0] || null;
+            const firstOpenSnippet = firstOpen ? cleanSnippet(firstOpen.preview || '', 38) : '';
+            const firstOpenLabel = firstOpen
+              ? (firstOpenSnippet ? '「' + firstOpenSnippet + '」' : '「' + (firstOpen.title || m.label) + '」')
+              : '';
+
+            const alertsHtml =
+              (isWebEgo
+                ? '<div class="inline-alert warn">' +
+                    '<div>🌐 <strong>当前使用「网页备用对话」（Ego）</strong>' +
+                      (queuedCount > 0 ? ' · 有 <strong>' + esc(queuedCount) + '</strong> 条新汇报等待推送' : ' · 随时可一键推送最新账本进展') +
+                      '</div>' +
+                    '<div class="muted" style="margin-top:2px">' +
+                      (m.web_chat_url
+                        ? '已绑网页: ' + esc(cleanSnippet(m.web_chat_url, 64))
+                        : '⚠️ 尚未绑定专属链接（多项目同用网页时请先点下方绑定防串台）') +
+                      (pInfo ? ' · 原 Orca 主会话 #' + esc(pInfo.short_id) + ' 已保留' : '') +
+                    '</div>' +
+                    '<div class="row" style="margin-top:6px">' +
+                      (!m.web_chat_url
+                        ? '<button class="primary sm quick-bind-web-btn" data-role="' + esc(m.role) + '">🔗 绑定本项目网页</button>'
+                        : '') +
+                      '<button class="' + (m.web_chat_url ? 'primary ' : '') + 'sm push-web-chat-btn" data-role="' + esc(m.role) + '">' +
+                        (queuedCount > 0 ? '📨 一键推送到网页（' + esc(queuedCount) + ' 条）' : '📨 推送最新进展到网页') +
+                      '</button>' +
+                      '<button class="sm switch-channel-btn" data-role="' + esc(m.role) + '" data-channel="orca">🔄 切回 Orca 主会话</button>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
+              (anomaly
+                ? '<div class="inline-alert">' +
+                    '<div>🚨 <strong>' + esc(anomaly.title || '模型调用异常') + '</strong>：' + esc(anomaly.message) + '</div>' +
+                    '<div class="row" style="margin-top:6px">' +
+                      '<button class="primary sm focus-primary-btn" data-role="' + esc(m.role) + '">跳去对话切模型</button>' +
+                      '<button class="sm edit-member-btn" data-role="' + esc(m.role) + '">改模型配置</button>' +
+                      '<button class="sm rewake-role-btn" data-role="' + esc(m.role) + '">已换模型，立即重唤醒</button>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
+              (!isWebEgo && hasOtherOpenTab
+                ? '<div class="inline-alert warn">' +
+                    (openTabs.length === 1
+                      ? '<div>💡 <strong>检测到左侧已打开对话</strong> ' + esc(firstOpenLabel) + '。' +
+                          (pInfo && pInfo.tab_closed
+                            ? '（之前绑定的旧窗口已关，点下方直接把左侧这个对话设为当前主会话）'
+                            : '（点下方直接把左侧这个对话设为当前主会话）') +
+                        '</div>' +
+                        '<div class="row" style="margin-top:6px">' +
+                          '<button class="primary sm quick-bind-open-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(firstOpen.session_id) + '">✅ 一键绑定左侧对话</button>' +
+                          (pInfo && pInfo.tab_closed
+                            ? '<button class="sm bind-primary-btn" data-role="' + esc(m.role) + '" data-expand-closed="1">查看旧历史</button>'
+                            : '') +
+                        '</div>'
+                      : '<div>💡 <strong>检测到左侧已打开 ' + esc(openTabs.length) + ' 个对话</strong>，请点下方选择要作为主会话的那一条：</div>' +
+                        '<div class="row" style="margin-top:6px">' +
+                          '<button class="primary sm bind-primary-btn" data-role="' + esc(m.role) + '">选择左侧对话绑定</button>' +
+                        '</div>') +
+                  '</div>'
+                : '') +
+              (!isWebEgo && trulyClosedNoOpenTab
+                ? '<div class="inline-alert">' +
+                    '<div>⚠️ <strong>左侧当前没有打开的对话</strong>（上次对话记录仍完好保留，未丢失）。</div>' +
+                    '<div class="row" style="margin-top:5px">' +
+                      '<button class="sm read-history-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(pInfo.session_id) + '">查看上次记录</button>' +
+                      '<button class="primary sm recover-continue-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(pInfo.session_id) + '">无损续接新对话</button>' +
+                      '<button class="sm bind-primary-btn" data-role="' + esc(m.role) + '" data-expand-closed="1">查看历史</button>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
+              (m.needs_human_session_bind
+                ? '<div class="inline-alert">🔒 <strong>已阻止自动新开</strong>：队列暂存 ' + esc(queuedCount) + ' 条消息等待承接，请先绑定左侧对话或手动打开新对话。</div>'
+                : '') +
+              (!isWebEgo && !hasOtherOpenTab && isGov && pInfo && pInfo.tab_open && drift.drifted
+                ? '<div class="inline-alert warn">⚠️ <strong>模型或 MCP 已更新</strong>（' + esc((drift.reasons || []).join('；')) + '），当前对话仍沿用旧工具；如需生效，方便时手动重开再点「一键绑定左侧对话」。</div>'
+                : (!isWebEgo && !hasOtherOpenTab && !isGov && pInfo && pInfo.tab_open && drift.drifted
+                  ? '<div class="muted">ℹ️ 配置/MCP 已更新，空闲后下次派单将自动平滑重建唯一主会话（保留记忆卡）。</div>'
+                  : ''));
+
+            // Inline transcript preview drawer for ANY open or closed session
+            const hp = ui.historyPreview && ui.historyPreview.role === m.role ? ui.historyPreview : null;
+            const historyPreviewHtml = hp
+              ? '<div class="op-drawer">' +
+                  '<div class="between">' +
+                    '<strong>对话内容预览</strong> <span class="mono muted">#' + esc(hp.shortId || String(hp.sessionId || '').slice(0, 8)) + '</span>' +
+                    '<button class="sm close-history-btn">关闭预览</button>' +
+                  '</div>' +
+                  (hp.loading
+                    ? '<div class="muted">正在只读加载历史对话内容…</div>'
+                    : (hp.entries && hp.entries.length > 0
+                        ? '<div class="stack" style="max-height:220px;overflow:auto;gap:5px">' +
+                            hp.entries.map(e =>
+                              '<div class="comment-item">' +
+                                '<strong>' + esc(e.role === 'user' ? '指令/用户' : '助手') + ':</strong> ' +
+                                esc(String(e.text || '').slice(0, 360)) +
+                              '</div>'
+                            ).join('') +
+                          '</div>'
+                        : '<div class="muted">该会话暂无可读文本记录（可能未发过消息）。</div>')) +
+                '</div>'
+              : '';
+
+            // Inline session picker & closed-history drawer ("绑定 / 历史"):
+            // Separates 🟢 左侧当前打开中 (human message preview FIRST!) from 📦 已关闭的历史记录 (collapsed by default)
+            const openPickerList = (ui.bindPickerSessions || []).filter(s => s.tab_open);
+            const closedPickerList = (ui.bindPickerSessions || []).filter(s => !s.tab_open);
+            const renderPickerItem = (s) => {
+              const delArmed = ui.confirmDelSessionId === s.session_id;
+              const headline = cleanSnippet(s.preview || '', 56) || s.title || m.label;
+              return '<div class="session-item ' + (s.is_primary ? 'is-primary' : '') + '">' +
+                '<div class="between">' +
+                  '<strong style="flex:1;min-width:0;word-break:break-word">' + esc(headline) + '</strong>' +
+                  '<div class="row" style="gap:4px;flex-shrink:0">' +
+                    (s.is_primary ? '<span class="pill accent">当前主会话</span>' : '') +
+                    (s.tab_open
+                      ? '<span class="pill accent">' + esc({ working: '执行中', done: '左侧打开中' }[s.state] || '左侧打开中') + '</span>'
+                      : '<span class="pill warn">已关闭</span>') +
+                  '</div>' +
+                '</div>' +
+                '<div class="muted">' +
+                  esc(s.provider) + (s.model ? ' / ' + esc(s.model) : '') +
+                  ' · ' + esc(fmtRelTime(s.updated_at)) +
+                  (s.current_k !== null && s.current_k !== undefined ? ' · ' + esc(s.current_k) + 'K' : '') +
+                  (s.disk_bytes > 0 ? ' · ' + esc(fmtBytes(s.disk_bytes)) : '') +
+                  ' · <span class="mono">#' + esc(s.short_id) + '</span>' +
+                '</div>' +
+                '<div class="row">' +
+                  (s.tab_open
+                    ? '<button class="sm ' + (s.is_primary ? '' : 'primary') + ' confirm-bind-session-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(s.session_id) + '">' +
+                        (s.is_primary ? '重新确认主会话' : '✅ 设为当前主会话') +
+                      '</button>'
+                    : '<button class="primary sm recover-continue-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(s.session_id) + '" title="读取最近对话摘要与记忆卡，开启新主会话无损承接">无损续接</button>' +
+                      (s.can_resume_native
+                        ? '<button class="sm recover-resume-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(s.session_id) + '" title="调用 Orca agent.resume 原生恢复">原生恢复</button>'
+                        : '')) +
+                  '<button class="sm read-history-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(s.session_id) + '">查看内容</button>' +
+                  (s.can_delete_native
+                    ? '<button class="danger sm del-closed-conv-btn" data-role="' + esc(m.role) + '" data-session-id="' + esc(s.session_id) + '">' + (delArmed ? '确认彻底删？' : '彻底删除') + '</button>'
+                    : '') +
+                '</div>' +
+              '</div>';
+            };
+
+            const bindPickerHtml = bindPickerOpen
+              ? '<div class="op-drawer">' +
+                  '<div class="between">' +
+                    '<strong>选择主会话与历史（' + esc(m.label) + '）</strong>' +
+                    '<button class="sm close-bind-picker-btn">收起</button>' +
+                  '</div>' +
+                  (ui.bindPickerLoading
+                    ? '<div class="muted">正在读取左侧已打开对话与历史记录…</div>'
+                    : (ui.bindPickerSessions.length === 0
+                        ? '<div class="muted">该工作区暂无对话记录。请先点击「手动新开」或进入工作区发一条消息。</div>'
+                        : '<div class="muted"><strong>🟢 左侧当前打开中（' + esc(openPickerList.length) + ' 个）</strong></div>' +
+                          (openPickerList.length > 0
+                            ? openPickerList.map(renderPickerItem).join('')
+                            : '<div class="muted">左侧当前没有打开的对话标签页。</div>') +
+                          (closedPickerList.length > 0
+                            ? '<div class="between" style="margin-top:4px">' +
+                                '<span class="muted"><strong>📦 已关闭的历史记录（' + esc(closedPickerList.length) + ' 条）</strong></span>' +
+                                '<button class="sm toggle-closed-picker-btn">' + (ui.showClosedInPicker ? '收起旧历史' : '展开旧历史') + '</button>' +
+                              '</div>' +
+                              (ui.showClosedInPicker ? closedPickerList.map(renderPickerItem).join('') : '')
+                            : ''))) +
+                '</div>'
+              : '';
+
+            return '<div class="card ' + (cardAlert ? 'alert' : '') + '">' +
+              '<div class="between">' +
+                '<div><strong>' + esc(m.label) + '</strong> <span class="mono muted">' + esc(m.role) + '</span>' +
+                  (isGov ? ' <span class="pill" title="代码级硬锁：仅人工有权新开对话">🔒 人工开窗</span>' : '') +
+                '</div>' +
+                '<span class="' + statusClass + '">' + esc(statusText) + '</span>' +
+              '</div>' +
+              '<div class="row">' +
+                '<span class="pill accent">' + esc(isWebEgo ? '🌐 网页备用' : surfLabel) + '</span>' +
+                (isGov
+                  ? '<button class="sm switch-channel-btn" data-role="' + esc(m.role) + '" data-channel="' + (isWebEgo ? 'orca' : 'web_ego') + '" title="' + (isWebEgo ? '切回原 Orca 主会话（原绑定完全保留）' : '临时切换为第二个对话：Ego 网页备用（不删原 Orca 绑定，随时可切回）') + '">' +
+                      (isWebEgo ? '切回 Orca 对话' : '🌐 切到网页备用') +
+                    '</button>'
+                  : '') +
+                (m.live_agent
+                  ? '<span class="pill accent">● 实测: ' + esc(m.live_agent) + '</span>'
+                  : '') +
+                '<span class="pill">' + (showLiveDiff ? '预设: ' : '') + esc(m.preferred_agent || 'antigravity') + '</span>' +
+                (m.preferred_model ? '<span class="pill mono">' + esc(m.preferred_model) + '</span>' : '') +
+                (m.preferred_effort ? '<span class="pill">思考:' + esc(m.preferred_effort) + '</span>' : '') +
+                (m.notes ? '<span class="pill">有记忆</span>' : '') +
+              '</div>' +
+              sessionStripHtml +
+              alertsHtml +
+              (m.description ? '<div class="muted">' + esc(m.description) + '</div>' : '') +
+              '<div class="row">' +
+                (m.provisioned
+                  ? (m.orca_chat_session_id && !(pInfo && pInfo.tab_closed)
+                      ? '<button class="primary sm focus-primary-btn" data-role="' + esc(m.role) + '" title="切换到工作区并定位唯一主会话 #' + esc(pInfo?.short_id || '') + '">定位主会话</button>'
+                      : '') +
+                    '<button class="sm bind-primary-btn ' + (m.needs_human_session_bind || trulyClosedNoOpenTab ? 'primary' : '') + '" data-role="' + esc(m.role) + '">绑定 / 历史</button>' +
+                    '<button class="sm open-wt-btn" data-role="' + esc(m.role) + '">工作区</button>' +
+                    '<button class="sm launch-role-btn" data-role="' + esc(m.role) + '" title="' + (isGov ? '仅限人工手动新开治理层对话' : '手动新开一条对话并替换主会话') + '">' + (isGov ? '手动新开' : (surf === 'terminal' ? '启动终端' : '新开对话')) + '</button>'
+                  : '<button class="primary sm add-member-btn" data-role="' + esc(m.role) + '">+ 创建工作区</button>') +
+                '<button class="sm edit-member-btn" data-role="' + esc(m.role) + '">' + (expanded ? '收起' : '配置 / 记忆') + '</button>' +
+                '<button class="danger sm del-member-btn" data-role="' + esc(m.role) + '">' + (confirmingDel ? '确认移除？' : '移除') + '</button>' +
+              '</div>' +
+              historyPreviewHtml +
+              bindPickerHtml +
+              (expanded
+                ? '<div class="op-drawer">' +
+                    '<div class="grid2">' +
+                      '<div class="field"><span class="muted">显示名称（中文同步到 Orca 侧栏与对话标签）</span><input id="mLabel-' + esc(m.role) + '" value="' + esc(m.label || '') + '" /></div>' +
+                      '<div class="field"><span class="muted">启动界面</span>' +
+                        '<select id="mSurface-' + esc(m.role) + '">' +
+                          '<option value="chat"' + (surf === 'chat' ? ' selected' : '') + '>💬 对话模式 (Chat)</option>' +
+                          '<option value="terminal"' + (surf === 'terminal' ? ' selected' : '') + '>⌨️ 命令行 (Terminal)</option>' +
+                        '</select>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="grid2">' +
+                      '<div class="field"><span class="muted">Agent（不限厂商）</span>' +
+                        '<select id="mAgent-' + esc(m.role) + '" data-role-agent="' + esc(m.role) + '">' + buildAgentOptions(m.preferred_agent || 'antigravity') + '</select>' +
+                      '</div>' +
+                      '<div class="field"><span class="muted">思考强度</span>' +
+                        '<select id="mEffort-' + esc(m.role) + '">' + buildEffortOptions(m.preferred_effort || '') + '</select>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="field"><span class="muted">具体模型 ID（下拉选择或手填）</span>' +
+                      '<select id="mModelSel-' + esc(m.role) + '">' + buildModelOptions(m.preferred_agent || 'antigravity', m.preferred_model || '') + '</select>' +
+                      '<input id="mModelInput-' + esc(m.role) + '" placeholder="留空则使用该 Agent 默认模型" value="' + esc(m.preferred_model || '') + '" />' +
+                    '</div>' +
+                    (isGov
+                      ? '<div class="field" style="padding:8px;border:1px dashed var(--orca-border);border-radius:8px">' +
+                          '<div class="between">' +
+                            '<span class="muted"><strong>🌐 网页备用对话（第二个可选通道，不覆盖原 Orca 绑定）</strong></span>' +
+                            '<button class="sm fetch-ego-tabs-btn" data-role="' + esc(m.role) + '" type="button">🔍 从 Ego 选取网页</button>' +
+                          '</div>' +
+                          '<select id="mChatChannel-' + esc(m.role) + '">' +
+                            '<option value="orca"' + (!isWebEgo ? ' selected' : '') + '>💬 默认：Orca 本地主会话（全自动）</option>' +
+                            '<option value="web_ego"' + (isWebEgo ? ' selected' : '') + '>🌐 备用：Ego 网页对话（人工一键推送，随时可切回）</option>' +
+                          '</select>' +
+                          '<input id="mWebUrl-' + esc(m.role) + '" placeholder="网页对话链接（留空自动匹配 Ego 里的 Gemini 标签，或点上方选取）" value="' + esc(m.web_chat_url || '') + '" />' +
+                          (ui.egoWebTabsRole === m.role
+                            ? (ui.egoWebTabsLoading
+                                ? '<div class="muted">正在只读扫描 Ego 中已打开的 AI 网页标签…</div>'
+                                : (ui.egoWebTabs.length > 0
+                                    ? '<div class="stack" style="gap:4px">' +
+                                        ui.egoWebTabs.map(t => {
+                                          const bt = t.bound_to || null;
+                                          const isSame = bt && bt.project_id === ui.selectedProjectId && bt.role === m.role;
+                                          const isOther = bt && !isSame;
+                                          const tag = isSame
+                                            ? ' ✓ 当前已绑'
+                                            : (isOther ? ' 🔒 已绑: ' + bt.project_name : '');
+                                          return '<button type="button" class="sm pick-ego-tab-btn" data-role="' + esc(m.role) + '" data-url="' + esc(t.url) + '"' + (isOther ? ' disabled title="已绑定给其他项目，请另开独立 Gemini 对话"' : '') + ' style="text-align:left;justify-content:flex-start">' +
+                                            '[' + esc(t.platform) + '] ' + esc(cleanSnippet(t.title || t.url, 40)) + esc(tag) +
+                                          '</button>';
+                                        }).join('') +
+                                      '</div>'
+                                    : '<div class="muted">未在 Ego 中找到已打开的 Gemini / AI Studio / ChatGPT / Claude 标签页。</div>'))
+                            : '') +
+                        '</div>'
+                      : '') +
+                    '<div class="row">' +
+                      '<label class="check-item"><input type="checkbox" id="mShot-' + esc(m.role) + '"' + (m.requires_screenshot ? ' checked' : '') + ' />需截图验收</label>' +
+                    '</div>' +
+                    '<div class="field"><span class="muted">成员持久记忆卡（每次认领/会话交接自动注入）</span>' +
+                      '<textarea id="mNotes-' + esc(m.role) + '" placeholder="例如：风格偏好、禁止使用的库、部署注意事项…">' + esc(m.notes || '') + '</textarea>' +
+                    '</div>' +
+                    '<div class="row">' +
+                      '<button class="primary sm save-member-btn" data-role="' + esc(m.role) + '">保存配置</button>' +
+                      (m.provisioned
+                        ? '<button class="sm save-launch-btn" data-role="' + esc(m.role) + '">' + (isGov ? '保存并手动新开' : '保存并开新对话') + '</button>'
+                        : '') +
+                    '</div>' +
+                  '</div>'
+                : '') +
+            '</div>';
+          }).join('');
+
+          content.innerHTML = headerBar + depSyncHtml + customFormHtml + cardsHtml;
+
+          const toggleAutoWebPushBtn = document.getElementById('toggleAutoWebPushBtn');
+          if (toggleAutoWebPushBtn) {
+            toggleAutoWebPushBtn.addEventListener('click', async () => {
+              const next = !ui.autoPushToWeb;
+              try {
+                await orca.plugin.request('team-hub.setAutoPushToWeb', { enabled: next });
+                ui.autoPushToWeb = next;
+                showNotice(
+                  next
+                    ? '已开启全自动推送到网页（仅操作专用空间 team-hub-gemini-leads，绝不打扰个人空间 0）'
+                    : '已切回手动推送网页（新汇报保留在黄色卡片等你点一键推送）'
+                );
+                await loadAll({ background: false });
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          }
+          const toggleAutoWakeBtn = document.getElementById('toggleAutoWakeBtn');
+          if (toggleAutoWakeBtn) {
+            toggleAutoWakeBtn.addEventListener('click', async () => {
+              const next = !ui.autoWakeEnabled;
+              try {
+                await orca.plugin.request('team-hub.setAutoWake', { enabled: next });
+                ui.autoWakeEnabled = next;
+                showNotice(next ? '已开启自动唤醒：立项/派单/提交/合并将自动推送下游对话' : '已暂停自动唤醒（显式 notify_role 仍生效）');
+                render();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          }
+          content.querySelectorAll('.rewake-role-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              btn.disabled = true;
+              btn.textContent = '重唤醒中…';
+              try {
+                const res = await orca.plugin.request('team-hub.rewakeRole', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                }, { timeoutMs: 25000 });
+                showNotice(res.woken ? '已重新唤醒 ' + role + ' 继续执行' : '已排入投递队列');
+                await loadAll({ background: false });
+              } catch (err) {
+                showNotice('重唤醒失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '已换模型，立即重唤醒';
+              }
+            });
+          });
+          content.querySelectorAll('.switch-channel-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const targetChannel = btn.dataset.channel === 'web_ego' ? 'web_ego' : 'orca';
+              btn.disabled = true;
+              try {
+                await orca.plugin.request('team-hub.setRoleChatChannel', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  chatChannel: targetChannel,
+                }, { timeoutMs: 25000 });
+                showNotice(
+                  targetChannel === 'web_ego'
+                    ? '已将 ' + role + ' 切为【🌐 网页备用对话】（原 Orca 主会话已保留，随时可一键切回）'
+                    : '已将 ' + role + ' 切回【💬 Orca 原主会话】'
+                );
+                await loadAll({ background: false });
+              } catch (err) {
+                showNotice('切换通道失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+              }
+            });
+          });
+          content.querySelectorAll('.push-web-chat-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              btn.disabled = true;
+              const orig = btn.textContent;
+              btn.textContent = '推送到 Ego 网页中…';
+              try {
+                const res = await orca.plugin.request('team-hub.pushToWebChat', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                }, { timeoutMs: 35000 });
+                if (res.sent) {
+                  showNotice(
+                    '已发送到网页【' + (res.title || res.platform || 'Gemini') + '】' +
+                    (res.bundled_count > 0 ? '（已打包 ' + res.bundled_count + ' 条待处理汇报）' : '（已同步当前最新账本进展）')
+                  );
+                  await loadAll({ background: false });
+                } else {
+                  showNotice(res.error || '未能推送到网页对话', true);
+                  btn.disabled = false;
+                  btn.textContent = orig;
+                }
+              } catch (err) {
+                showNotice('推送到网页失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = orig;
+              }
+            });
+          });
+          content.querySelectorAll('.quick-bind-web-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              ui.expandedRole = role;
+              ui.egoWebTabsRole = role;
+              ui.egoWebTabsLoading = true;
+              ui.egoWebTabs = [];
+              render();
+              try {
+                const res = await orca.plugin.request('team-hub.listEgoWebChats', {}, { timeoutMs: 25000 });
+                ui.egoWebTabs = res.tabs || [];
+              } catch (err) {
+                showNotice('读取 Ego 网页标签失败：' + (err?.message || String(err)), true);
+                ui.egoWebTabs = [];
+              } finally {
+                ui.egoWebTabsLoading = false;
+                render();
+              }
+            });
+          });
+          content.querySelectorAll('.fetch-ego-tabs-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              ui.egoWebTabsRole = role;
+              ui.egoWebTabsLoading = true;
+              ui.egoWebTabs = [];
+              render();
+              try {
+                const res = await orca.plugin.request('team-hub.listEgoWebChats', {}, { timeoutMs: 25000 });
+                ui.egoWebTabs = res.tabs || [];
+              } catch (err) {
+                showNotice('读取 Ego 网页标签失败：' + (err?.message || String(err)), true);
+                ui.egoWebTabs = [];
+              } finally {
+                ui.egoWebTabsLoading = false;
+                render();
+              }
+            });
+          });
+          content.querySelectorAll('.pick-ego-tab-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const url = btn.dataset.url || '';
+              if (!url) return;
+              btn.disabled = true;
+              const orig = btn.textContent;
+              btn.textContent = '绑定中…';
+              try {
+                await orca.plugin.request('team-hub.setRoleChatChannel', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  chatChannel: 'web_ego',
+                  webChatUrl: url,
+                }, { timeoutMs: 25000 });
+                ui.egoWebTabsRole = null;
+                ui.egoWebTabs = [];
+                showNotice('已绑定本项目专属网页链接（不覆盖原 Orca 主会话），现在可直接点「📨 一键推送到网页」');
+                await loadAll({ background: false });
+              } catch (err) {
+                showNotice('绑定网页失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = orig;
+              }
+            });
+          });
+          const reconcileWakeBtn = document.getElementById('reconcileWakeBtn');
+          if (reconcileWakeBtn) {
+            reconcileWakeBtn.addEventListener('click', async () => {
+              reconcileWakeBtn.disabled = true;
+              reconcileWakeBtn.textContent = '巡检中…';
+              try {
+                const res = await orca.plugin.request('team-hub.reconcileBacklog', {
+                  projectId: ui.selectedProjectId,
+                  force: true,
+                }, { timeoutMs: 35000 });
+                const wokenRoles = (res.results || []).filter(r => r.woken).map(r => r.label || r.role);
+                showNotice(
+                  wokenRoles.length > 0
+                    ? '已补唤醒 ' + wokenRoles.length + ' 个待办角色：' + wokenRoles.join('、')
+                    : '存量巡检完成：当前无需要补唤醒的空闲待办角色'
+                );
+                await loadAll();
+              } catch (err) {
+                showNotice('补唤醒失败：' + (err?.message || String(err)), true);
+              } finally {
+                reconcileWakeBtn.disabled = false;
+                reconcileWakeBtn.textContent = '补唤醒待办';
+              }
+            });
+          }
+          const toggleDepSyncBtn = document.getElementById('toggleDepSyncBtn');
+          if (toggleDepSyncBtn) {
+            toggleDepSyncBtn.addEventListener('click', () => {
+              ui.showDepSync = !ui.showDepSync;
+              if (ui.showDepSync) ui.showAddCustom = false;
+              render();
+            });
+          }
+          const closeDepBtn = document.getElementById('closeDepBtn');
+          if (closeDepBtn) {
+            closeDepBtn.addEventListener('click', () => {
+              ui.showDepSync = false;
+              render();
+            });
+          }
+          const runDepSyncBtn = document.getElementById('runDepSyncBtn');
+          if (runDepSyncBtn) {
+            runDepSyncBtn.addEventListener('click', async () => {
+              runDepSyncBtn.disabled = true;
+              runDepSyncBtn.textContent = '同步中…';
+              try {
+                const mode = document.getElementById('depModeSel')?.value || 'symlink';
+                const rawPaths = document.getElementById('depPathsInput')?.value || '';
+                const paths = rawPaths.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                const res = await orca.plugin.request('team-hub.syncDeps', {
+                  projectId: ui.selectedProjectId,
+                  mode,
+                  paths,
+                  saveConfig: true,
+                }, { timeoutMs: 30000 });
+                ui.showDepSync = false;
+                showNotice('依赖同步完成：检查了 ' + res.worktree_count + ' 个工作区，新增复用 ' + res.total_linked + ' 处');
+                await loadAll();
+              } catch (err) {
+                showNotice('同步失败：' + (err?.message || String(err)), true);
+                runDepSyncBtn.disabled = false;
+                runDepSyncBtn.textContent = '保存并立即同步全部工作区';
+              }
+            });
+          }
+
+          const toggleCustomBtn = document.getElementById('toggleCustomBtn');
+          if (toggleCustomBtn) {
+            toggleCustomBtn.addEventListener('click', () => {
+              ui.showAddCustom = !ui.showAddCustom;
+              render();
+            });
+          }
+          const closeCustomBtn = document.getElementById('closeCustomBtn');
+          if (closeCustomBtn) {
+            closeCustomBtn.addEventListener('click', () => {
+              ui.showAddCustom = false;
+              render();
+            });
+          }
+          if (ui.showAddCustom) {
+            bindAgentModelPair(
+              document.getElementById('cAgent'),
+              document.getElementById('cModelSel'),
+              document.getElementById('cModelInput')
+            );
+            document.getElementById('submitCustomBtn').addEventListener('click', async () => {
+              const role = document.getElementById('cRole')?.value.trim();
+              const label = document.getElementById('cLabel')?.value.trim();
+              const description = document.getElementById('cDesc')?.value.trim();
+              const preferredSurface = document.getElementById('cSurface')?.value || 'chat';
+              const preferredAgent = document.getElementById('cAgent')?.value || 'antigravity';
+              const preferredModel = document.getElementById('cModelInput')?.value.trim() || '';
+              const preferredEffort = document.getElementById('cEffort')?.value || '';
+              const requiresScreenshot = Boolean(document.getElementById('cShot')?.checked);
+              if (!role) return showNotice('请填写角色英文 ID（如 data_etl）', true);
+              try {
+                const added = await orca.plugin.request('team-hub.addMember', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  label: label || role,
+                  description,
+                  preferredAgent,
+                  preferredModel,
+                  preferredEffort,
+                  preferredSurface,
+                  requiresScreenshot,
+                  manualOnly: false,
+                }, { timeoutMs: 30000 });
+                ui.showAddCustom = false;
+                showProvisionNotice('已创建自定义角色 ' + (label || role), added.worktree_layout);
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          }
+
+          if (ui.expandedRole) {
+            bindAgentModelPair(
+              document.getElementById('mAgent-' + ui.expandedRole),
+              document.getElementById('mModelSel-' + ui.expandedRole),
+              document.getElementById('mModelInput-' + ui.expandedRole)
+            );
+          }
+
+          content.querySelectorAll('.add-member-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const mem = members.find(x => x.role === role);
+              btn.disabled = true;
+              btn.textContent = '创建中…';
+              try {
+                const added = await orca.plugin.request('team-hub.addMember', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  label: mem?.label,
+                  description: mem?.description,
+                  manualOnly: mem?.manual_only,
+                  requiresScreenshot: mem?.requires_screenshot,
+                  preferredAgent: mem?.preferred_agent || 'antigravity',
+                  preferredModel: mem?.preferred_model || '',
+                  preferredEffort: mem?.preferred_effort || '',
+                  preferredSurface: mem?.preferred_surface || 'chat',
+                }, { timeoutMs: 30000 });
+                showProvisionNotice('已创建 ' + (mem?.label || role) + ' 工作区', added.worktree_layout);
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+                btn.disabled = false;
+                btn.textContent = '+ 创建工作区';
+              }
+            });
+          });
+          content.querySelectorAll('.focus-primary-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              try {
+                const res = await orca.plugin.request('team-hub.focusPrimarySession', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                });
+                showNotice('已定位主会话 #' + res.short_id + '（' + (res.title || role) + '）');
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.quick-bind-open-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              btn.disabled = true;
+              btn.textContent = '绑定中…';
+              try {
+                const res = await orca.plugin.request('team-hub.bindPrimarySession', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                }, { timeoutMs: 25000 });
+                ui.bindPickerRole = null;
+                ui.bindPickerSessions = [];
+                ui.showClosedInPicker = false;
+                const drainedTxt = res.drained_count > 0 ? '，并已投递队列中积压消息' : '';
+                showNotice('已将左侧对话设为当前主会话（#' + res.short_id + '）' + drainedTxt);
+                await loadAll();
+              } catch (err) {
+                showNotice('绑定失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '✅ 一键绑定左侧对话';
+              }
+            });
+          });
+          content.querySelectorAll('.bind-primary-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const wantClosed = btn.dataset.expandClosed === '1';
+              if (ui.bindPickerRole === role && (!wantClosed || ui.showClosedInPicker)) {
+                ui.bindPickerRole = null;
+                ui.bindPickerSessions = [];
+                ui.showClosedInPicker = false;
+                render();
+                return;
+              }
+              ui.bindPickerRole = role;
+              ui.bindPickerLoading = true;
+              ui.bindPickerSessions = [];
+              ui.showClosedInPicker = wantClosed;
+              ui.expandedRole = null;
+              render();
+              try {
+                const res = await orca.plugin.request('team-hub.listWorkspaceSessions', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                }, { timeoutMs: 15000 });
+                ui.bindPickerSessions = res.sessions || [];
+              } catch (err) {
+                showNotice('读取会话列表失败：' + (err?.message || String(err)), true);
+                ui.bindPickerSessions = [];
+              } finally {
+                ui.bindPickerLoading = false;
+                render();
+              }
+            });
+          });
+          content.querySelectorAll('.toggle-closed-picker-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ui.showClosedInPicker = !ui.showClosedInPicker;
+              render();
+            });
+          });
+          content.querySelectorAll('.close-bind-picker-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ui.bindPickerRole = null;
+              ui.bindPickerSessions = [];
+              ui.showClosedInPicker = false;
+              ui.confirmDelSessionId = null;
+              render();
+            });
+          });
+          content.querySelectorAll('.close-history-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ui.historyPreview = null;
+              render();
+            });
+          });
+          content.querySelectorAll('.read-history-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              if (ui.historyPreview && ui.historyPreview.sessionId === sessionId) {
+                ui.historyPreview = null;
+                render();
+                return;
+              }
+              ui.historyPreview = {
+                role,
+                sessionId,
+                shortId: String(sessionId || '').slice(0, 8),
+                loading: true,
+                entries: [],
+              };
+              render();
+              try {
+                const res = await orca.plugin.request('team-hub.readSessionHistory', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                  limit: 8,
+                }, { timeoutMs: 15000 });
+                ui.historyPreview = {
+                  role,
+                  sessionId,
+                  shortId: res.short_id || String(sessionId).slice(0, 8),
+                  title: res.title || '',
+                  loading: false,
+                  entries: res.entries || [],
+                };
+              } catch (err) {
+                showNotice('读取历史内容失败：' + (err?.message || String(err)), true);
+                ui.historyPreview = null;
+              }
+              render();
+            });
+          });
+          content.querySelectorAll('.recover-continue-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              btn.disabled = true;
+              btn.textContent = '无损续接中…';
+              try {
+                const res = await orca.plugin.request('team-hub.recoverClosedSession', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                  mode: 'continue_chat',
+                }, { timeoutMs: 30000 });
+                ui.bindPickerRole = null;
+                ui.historyPreview = null;
+                showNotice(
+                  '已从 #' + res.from_short_id + '（带入 ' + (res.turns_carried || 0) + ' 条历史）无损续接新主会话 #' + (res.new_short_id || '')
+                );
+                await loadAll();
+              } catch (err) {
+                showNotice('续接失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '无损续接';
+              }
+            });
+          });
+          content.querySelectorAll('.recover-resume-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              btn.disabled = true;
+              btn.textContent = '恢复中…';
+              try {
+                const res = await orca.plugin.request('team-hub.recoverClosedSession', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                  mode: 'resume',
+                }, { timeoutMs: 25000 });
+                showNotice('已调用 Orca 原生恢复 #' + res.short_id);
+                await loadAll();
+              } catch (err) {
+                showNotice('原生恢复失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '原生恢复';
+              }
+            });
+          });
+          content.querySelectorAll('.del-closed-conv-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              if (ui.confirmDelSessionId !== sessionId) {
+                ui.confirmDelSessionId = sessionId;
+                render();
+                return;
+              }
+              btn.disabled = true;
+              btn.textContent = '清理中…';
+              try {
+                const res = await orca.plugin.request('team-hub.deleteClosedConversation', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                }, { timeoutMs: 20000 });
+                ui.confirmDelSessionId = null;
+                ui.bindPickerSessions = (ui.bindPickerSessions || []).map(s =>
+                  s.session_id === sessionId ? { ...s, can_delete_native: false, preview: '（已从磁盘永久清理）' } : s
+                );
+                showNotice('已彻底从磁盘删除已关闭对话 #' + res.short_id + '（' + res.conversation_id + '）');
+                render();
+              } catch (err) {
+                showNotice('彻底删除失败：' + (err?.message || String(err)), true);
+                ui.confirmDelSessionId = null;
+                render();
+              }
+            });
+          });
+          content.querySelectorAll('.confirm-bind-session-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              const sessionId = btn.dataset.sessionId;
+              btn.disabled = true;
+              btn.textContent = '绑定中…';
+              try {
+                const res = await orca.plugin.request('team-hub.bindPrimarySession', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  sessionId,
+                }, { timeoutMs: 25000 });
+                ui.bindPickerRole = null;
+                ui.bindPickerSessions = [];
+                const drainedTxt = res.drained_count > 0 ? '，并已投递队列中积压消息' : '';
+                showNotice('已绑定 ' + role + ' 唯一主会话 #' + res.short_id + drainedTxt);
+                await loadAll();
+              } catch (err) {
+                showNotice('绑定失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '设为唯一主会话';
+              }
+            });
+          });
+          content.querySelectorAll('.open-wt-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              try {
+                await orca.plugin.request('team-hub.openMember', {
+                  projectId: ui.selectedProjectId,
+                  role: btn.dataset.role,
+                });
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.launch-role-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              btn.disabled = true;
+              try {
+                const res = await orca.plugin.request('team-hub.launchMember', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                }, { timeoutMs: 25000 });
+                const modeTxt = res.surface === 'terminal' ? 'CLI 终端' : 'Chat 对话';
+                const modelTxt = res.model ? (' / ' + res.model) : '';
+                const sidTxt = res.sessionId ? (' #' + String(res.sessionId).slice(0, 8)) : '';
+                showNotice('已启动并绑定主会话 ' + role + sidTxt + '（' + modeTxt + ' · ' + res.agent + modelTxt + '）');
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          });
+          content.querySelectorAll('.edit-member-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = btn.dataset.role;
+              ui.expandedRole = ui.expandedRole === r ? null : r;
+              ui.bindPickerRole = null;
+              ui.confirmDelRole = null;
+              render();
+            });
+          });
+          content.querySelectorAll('.del-member-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const role = btn.dataset.role;
+              if (ui.confirmDelRole !== role) {
+                ui.confirmDelRole = role;
+                render();
+                return;
+              }
+              btn.disabled = true;
+              btn.textContent = '移除中…';
+              try {
+                await orca.plugin.request('team-hub.deleteMember', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                  deleteWorktree: true,
+                }, { timeoutMs: 25000 });
+                ui.confirmDelRole = null;
+                if (ui.expandedRole === role) ui.expandedRole = null;
+                showNotice('已移除角色 ' + role);
+                await loadAll();
+              } catch (err) {
+                showNotice('移除失败：' + (err?.message || String(err)), true);
+                ui.confirmDelRole = null;
+                render();
+              }
+            });
+          });
+          async function saveMemberForm(role, launchAfter) {
+            try {
+              const saved = await orca.plugin.request('team-hub.saveMemberProfile', {
+                projectId: ui.selectedProjectId,
+                role,
+                label: document.getElementById('mLabel-' + role)?.value.trim() || role,
+                preferredSurface: document.getElementById('mSurface-' + role)?.value || 'chat',
+                preferredAgent: document.getElementById('mAgent-' + role)?.value || 'antigravity',
+                preferredModel: document.getElementById('mModelInput-' + role)?.value.trim() || '',
+                preferredEffort: document.getElementById('mEffort-' + role)?.value || '',
+                chatChannel: document.getElementById('mChatChannel-' + role)?.value || undefined,
+                webChatUrl: document.getElementById('mWebUrl-' + role) !== null
+                  ? document.getElementById('mWebUrl-' + role).value.trim()
+                  : undefined,
+                requiresScreenshot: Boolean(document.getElementById('mShot-' + role)?.checked),
+                manualOnly: false,
+                notes: document.getElementById('mNotes-' + role)?.value || '',
+              });
+              ui.expandedRole = null;
+              if (launchAfter) {
+                const res = await orca.plugin.request('team-hub.launchMember', {
+                  projectId: ui.selectedProjectId,
+                  role,
+                }, { timeoutMs: 25000 });
+                showNotice('已保存并启动新主会话 #' + String(res.sessionId || '').slice(0, 8) + '（' + res.agent + (res.model ? (' / ' + res.model) : '') + '）');
+              } else if (saved?.governance_drift_notice) {
+                showNotice(saved.governance_drift_notice, true);
+              } else {
+                showNotice('已保存 ' + role + ' 的模型与记忆配置');
+              }
+              await loadAll();
+            } catch (err) {
+              showNotice(err?.message || String(err), true);
+            }
+          }
+          content.querySelectorAll('.save-member-btn').forEach(btn => {
+            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, false));
+          });
+          content.querySelectorAll('.save-launch-btn').forEach(btn => {
+            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, true));
+          });
+        } else if (ui.tab === 'sessions') {
+          const sData = ui.sessionsData;
+          const sum = sData?.summary || { open_count: 0, closed_count: 0, reclaimable_count: 0, reclaimable_bytes: 0 };
+          const hostDisk = sData?.host_disk_totals || { antigravity_bytes: 0, claude_bytes: 0, codex_bytes: 0, orca_db_bytes: 0 };
+          const list = sData?.sessions || [];
+          const bulkBtnHtml = sum.reclaimable_count > 0
+            ? '<button id="bulkCleanSessionsBtn" class="danger sm">' +
+                (ui.confirmBulkClean
+                  ? '确认彻底删 ' + esc(sum.reclaimable_count) + ' 条（释放 ' + esc(fmtBytes(sum.reclaimable_bytes)) + '）？'
+                  : '一键清理已关闭会话 (' + esc(sum.reclaimable_count) + '条 · ' + esc(fmtBytes(sum.reclaimable_bytes)) + ')') +
+              '</button>'
+            : '<span class="pill">无待清理旧会话</span>';
+
+          const headerCard =
+            '<div class="card">' +
+              '<div class="between">' +
+                '<strong>永久会话列表（关闭窗口不会消失）</strong>' +
+                '<div class="row">' +
+                  '<button id="scopeProjBtn" class="sm ' + (ui.sessionsScope === 'project' ? 'primary' : '') + '">当前项目</button>' +
+                  '<button id="scopeAllBtn" class="sm ' + (ui.sessionsScope === 'all' ? 'primary' : '') + '">全机全部</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="muted">关闭 Orca 窗口只释放进程内存(RAM)，对话记录仍留存在此列表，随时可查看、无损续接或彻底删除磁盘文件。</div>' +
+              '<div class="row">' +
+                '<span class="pill accent">打开中 ' + esc(sum.open_count) + '</span>' +
+                '<span class="pill warn">可清理 ' + esc(sum.reclaimable_count) + '（' + esc(fmtBytes(sum.reclaimable_bytes)) + '）</span>' +
+                '<span class="pill mono">AGY ' + esc(fmtBytes(hostDisk.antigravity_bytes)) + '</span>' +
+                '<span class="pill mono">Claude ' + esc(fmtBytes(hostDisk.claude_bytes)) + '</span>' +
+                '<span class="pill mono">Codex ' + esc(fmtBytes(hostDisk.codex_bytes)) + '</span>' +
+              '</div>' +
+              '<div class="between">' +
+                bulkBtnHtml +
+                '<label class="row muted" style="gap:4px;cursor:pointer"><input type="checkbox" id="toggleEmptySess" style="width:auto;margin:0"' + (ui.sessionsIncludeEmpty ? ' checked' : '') + ' />显示0KB已清记录</label>' +
+              '</div>' +
+            '</div>';
+
+          let bodyHtml = '';
+          if (ui.sessionsLoading && !sData) {
+            bodyHtml = '<div class="empty">正在扫描全部打开与已关闭对话及磁盘占用…</div>';
+          } else if (list.length === 0) {
+            bodyHtml = '<div class="empty">当前范围暂无可展示的对话记录（可切到「全机全部」或勾选「显示0KB已清记录」）。</div>';
+          } else {
+            bodyHtml = list.map(s => {
+              const delArmed = ui.confirmDelSessionId === s.session_id;
+              const hp = ui.sessionMgrHistory && ui.sessionMgrHistory.sessionId === s.session_id ? ui.sessionMgrHistory : null;
+              const statusBadge = s.is_primary
+                ? '<span class="pill accent">🔒 主会话</span>'
+                : (s.tab_open
+                    ? '<span class="pill accent">打开中</span>'
+                    : (s.disk_exists
+                        ? '<span class="pill warn">已关闭 · 占盘</span>'
+                        : '<span class="pill">磁盘已清</span>'));
+              const roleTitle = s.role_label
+                ? (s.project_name && ui.sessionsScope === 'all' ? s.project_name + ' · ' + s.role_label : s.role_label)
+                : (s.workspace_name || '默认空间');
+
+              return '<div class="card ' + (s.is_primary ? 'wizard' : '') + '">' +
+                '<div class="between">' +
+                  '<div><strong>' + esc(roleTitle) + '</strong> <span class="mono muted">#' + esc(s.short_id) + '</span></div>' +
+                  statusBadge +
+                '</div>' +
+                '<div class="row">' +
+                  '<span class="pill">' + esc(s.provider) + '</span>' +
+                  (s.model ? '<span class="pill mono">' + esc(s.model) + '</span>' : '') +
+                  '<span class="pill mono">' + esc(fmtBytes(s.disk_bytes)) + '</span>' +
+                  '<span class="muted">' + esc(fmtRelTime(s.updated_at)) + '</span>' +
+                '</div>' +
+                '<div class="muted">' + esc(s.title || s.short_id) + '</div>' +
+                '<div class="row">' +
+                  '<button class="sm sm-read-hist-btn" data-session-id="' + esc(s.session_id) + '">' + (hp ? '收起原文' : '查看原文') + '</button>' +
+                  (s.tab_open && s.workspace_path
+                    ? '<button class="sm sm-focus-ws-btn" data-path="' + esc(s.workspace_path) + '">定位窗口</button>'
+                    : '') +
+                  (s.tab_open && s.role && s.project_id && !s.is_primary
+                    ? '<button class="sm sm-bind-primary-btn" data-project-id="' + esc(s.project_id) + '" data-role="' + esc(s.role) + '" data-session-id="' + esc(s.session_id) + '">设为主会话</button>'
+                    : '') +
+                  (s.tab_closed && s.role && s.project_id
+                    ? '<button class="primary sm sm-continue-btn" data-project-id="' + esc(s.project_id) + '" data-role="' + esc(s.role) + '" data-session-id="' + esc(s.session_id) + '">无损续接</button>'
+                    : '') +
+                  (s.tab_closed && s.can_resume_native && s.role && s.project_id
+                    ? '<button class="sm sm-resume-btn" data-project-id="' + esc(s.project_id) + '" data-role="' + esc(s.role) + '" data-session-id="' + esc(s.session_id) + '">原生恢复</button>'
+                    : '') +
+                  (s.can_delete
+                    ? '<button class="danger sm sm-delete-btn" data-session-id="' + esc(s.session_id) + '">' + (delArmed ? '确认删 ' + esc(fmtBytes(s.disk_bytes)) + '？' : '彻底删除') + '</button>'
+                    : (s.tab_open && !s.is_primary
+                        ? '<span class="muted" style="font-size:10px">（先关闭左侧窗口后可彻底删）</span>'
+                        : '')) +
+                '</div>' +
+                (hp
+                  ? '<div class="op-drawer">' +
+                      (hp.loading
+                        ? '<div class="muted">正在只读加载对话原文…</div>'
+                        : (hp.entries && hp.entries.length > 0
+                            ? '<div class="stack" style="max-height:220px;overflow:auto;gap:5px">' +
+                                hp.entries.map(e =>
+                                  '<div class="comment-item"><strong>' + esc(e.role === 'user' ? '指令/用户' : '助手') + ':</strong> ' +
+                                    esc(String(e.text || '').slice(0, 360)) +
+                                  '</div>'
+                                ).join('') +
+                              '</div>'
+                            : '<div class="muted">暂无可读文本记录。</div>')) +
+                    '</div>'
+                  : '') +
+              '</div>';
+            }).join('');
+          }
+
+          content.innerHTML = headerCard + bodyHtml;
+
+          document.getElementById('scopeProjBtn')?.addEventListener('click', () => {
+            ui.sessionsScope = 'project';
+            ui.confirmBulkClean = false;
+            void loadSessionsTab();
+          });
+          document.getElementById('scopeAllBtn')?.addEventListener('click', () => {
+            ui.sessionsScope = 'all';
+            ui.confirmBulkClean = false;
+            void loadSessionsTab();
+          });
+          document.getElementById('toggleEmptySess')?.addEventListener('change', (e) => {
+            ui.sessionsIncludeEmpty = Boolean(e.target.checked);
+            void loadSessionsTab();
+          });
+          document.getElementById('bulkCleanSessionsBtn')?.addEventListener('click', async (e) => {
+            if (!ui.confirmBulkClean) {
+              ui.confirmBulkClean = true;
+              render();
+              return;
+            }
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            btn.textContent = '正在彻底清理…';
+            try {
+              const res = await orca.plugin.request('team-hub.bulkCleanSessions', {
+                projectId: ui.selectedProjectId || null,
+                scope: ui.sessionsScope,
+              }, { timeoutMs: 90000 });
+              ui.confirmBulkClean = false;
+              const firstErr = res.errors?.[0]?.message ? '：' + res.errors[0].message : '';
+              showNotice(
+                '批量清理完成：彻底删除 ' + res.deleted_count + ' 条已关闭会话，释放磁盘 ' + fmtBytes(res.freed_bytes) +
+                (res.errors?.length ? '（失败 ' + res.errors.length + ' 条' + firstErr + '）' : ''),
+                Boolean(res.errors?.length && res.deleted_count === 0)
+              );
+              await loadSessionsTab();
+            } catch (err) {
+              showNotice('批量清理失败：' + (err?.message || String(err)), true);
+              ui.confirmBulkClean = false;
+              render();
+            }
+          });
+          content.querySelectorAll('.sm-read-hist-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const sid = btn.dataset.sessionId;
+              if (ui.sessionMgrHistory && ui.sessionMgrHistory.sessionId === sid) {
+                ui.sessionMgrHistory = null;
+                render();
+                return;
+              }
+              ui.sessionMgrHistory = { sessionId: sid, loading: true, entries: [] };
+              render();
+              try {
+                const res = await orca.plugin.request('team-hub.readSessionHistory', {
+                  sessionId: sid,
+                  limit: 8,
+                }, { timeoutMs: 15000 });
+                ui.sessionMgrHistory = { sessionId: sid, loading: false, entries: res.entries || [] };
+              } catch (err) {
+                showNotice('读取原文失败：' + (err?.message || String(err)), true);
+                ui.sessionMgrHistory = null;
+              }
+              render();
+            });
+          });
+          content.querySelectorAll('.sm-focus-ws-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              try {
+                await orca.plugin.request('team-hub.openWorkspaceByPath', {
+                  workspacePath: btn.dataset.path,
+                });
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.sm-bind-primary-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              try {
+                const res = await orca.plugin.request('team-hub.bindPrimarySession', {
+                  projectId: btn.dataset.projectId,
+                  role: btn.dataset.role,
+                  sessionId: btn.dataset.sessionId,
+                }, { timeoutMs: 25000 });
+                showNotice('已绑定 ' + btn.dataset.role + ' 唯一主会话 #' + res.short_id);
+                await Promise.all([loadAll(), loadSessionsTab()]);
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.sm-continue-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              btn.textContent = '续接中…';
+              try {
+                const res = await orca.plugin.request('team-hub.recoverClosedSession', {
+                  projectId: btn.dataset.projectId,
+                  role: btn.dataset.role,
+                  sessionId: btn.dataset.sessionId,
+                  mode: 'continue_chat',
+                }, { timeoutMs: 30000 });
+                showNotice('已无损续接新主会话 #' + (res.new_short_id || ''));
+                await Promise.all([loadAll(), loadSessionsTab()]);
+              } catch (err) {
+                showNotice('续接失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+                btn.textContent = '无损续接';
+              }
+            });
+          });
+          content.querySelectorAll('.sm-resume-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              try {
+                const res = await orca.plugin.request('team-hub.recoverClosedSession', {
+                  projectId: btn.dataset.projectId,
+                  role: btn.dataset.role,
+                  sessionId: btn.dataset.sessionId,
+                  mode: 'resume',
+                }, { timeoutMs: 25000 });
+                showNotice('已原生恢复 #' + res.short_id);
+                await loadSessionsTab();
+              } catch (err) {
+                showNotice('原生恢复失败：' + (err?.message || String(err)), true);
+                btn.disabled = false;
+              }
+            });
+          });
+          content.querySelectorAll('.sm-delete-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const sid = btn.dataset.sessionId;
+              if (ui.confirmDelSessionId !== sid) {
+                ui.confirmDelSessionId = sid;
+                render();
+                return;
+              }
+              btn.disabled = true;
+              btn.textContent = '删除中…';
+              try {
+                const res = await orca.plugin.request('team-hub.deleteClosedConversation', {
+                  projectId: ui.selectedProjectId || null,
+                  sessionId: sid,
+                }, { timeoutMs: 20000 });
+                ui.confirmDelSessionId = null;
+                showNotice('已彻底删除 #' + res.short_id + '（' + res.provider + '），释放 ' + fmtBytes(res.freed_bytes));
+                await loadSessionsTab();
+              } catch (err) {
+                showNotice('删除失败：' + (err?.message || String(err)), true);
+                ui.confirmDelSessionId = null;
+                render();
+              }
+            });
+          });
+        } else if (ui.tab === 'tasks') {
+          const order = ['NEEDS_LEAD', 'IN_REVIEW', 'IN_PROGRESS', 'CHANGES_REQUESTED', 'PENDING', 'APPROVED', 'MERGED', 'CANCELLED'];
+          const tasks = [...(ui.board.tasks || [])].sort(
+            (a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.priority - b.priority
+          );
+          if (tasks.length === 0) {
+            content.innerHTML = '<div class="empty">当前暂无工单</div>';
+            return;
+          }
+          const workerMembers = (ui.board.members || []).filter(m => m.tier === 'worker');
+
+          content.innerHTML = tasks.map(t => {
+            const alert = t.status === 'NEEDS_LEAD';
+            const canOp = t.status !== 'MERGED' && t.status !== 'CANCELLED';
+            const expanded = ui.expandedTaskId === t.id;
+            const roleOpts =
+              '<option value="">原角色 (' + esc(t.assignee_role) + ')</option>' +
+              workerMembers.map(m =>
+                '<option value="' + esc(m.role) + '">改派: ' + esc(m.label + ' (' + m.role + ')') + '</option>'
+              ).join('');
+            const comments = t.comments || [];
+
+            return '<div class="card ' + (alert ? 'alert' : '') + '">' +
+              '<div class="between">' +
+                '<span class="mono muted">' + esc(t.id) + ' · v' + esc(t.version || 1) + ' · P' + esc(t.priority) + '</span>' +
+                '<span class="pill ' + (alert ? 'danger' : '') + '">' + esc(t.status) + '</span>' +
+              '</div>' +
+              '<div><strong>' + esc(t.title) + '</strong></div>' +
+              '<div class="row">' +
+                '<span class="pill">' + esc(t.assignee_role) + '</span>' +
+                (t.requires_screenshot ? '<span class="pill">需截图</span>' : '') +
+                (comments.length ? '<span class="pill">留言 ' + comments.length + '</span>' : '') +
+                (t.blocked_by?.length ? '<span class="pill danger">阻塞:' + esc(t.blocked_by.join(',')) + '</span>' : '') +
+                (t.cross_review_verdict ? '<span class="pill">跨审:' + esc(t.cross_review_verdict) + '</span>' : '') +
+              '</div>' +
+              (t.escalation_reason ? '<div class="muted" style="color:var(--orca-destructive,#e5484d)">' + esc(t.escalation_reason) + '</div>' : '') +
+              '<div class="row">' +
+                '<button class="sm toggle-op-btn" data-task-id="' + esc(t.id) + '">' + (expanded ? '收起详情' : '留言 / 应急干预') + '</button>' +
+              '</div>' +
+              (expanded
+                ? '<div class="op-drawer">' +
+                    (comments.length
+                      ? comments.slice(-4).map(cm =>
+                          '<div class="comment-item"><strong>' + esc(cm.author_role) + '</strong> (v' + esc(cm.task_version) + '): ' + esc(cm.body) + '</div>'
+                        ).join('')
+                      : '<div class="muted">暂无交接留言</div>') +
+                    '<div class="row">' +
+                      '<input id="pComment-' + esc(t.id) + '" placeholder="追加任务留言（CAS v' + esc(t.version || 1) + '）" style="flex:1" />' +
+                      '<button class="sm send-comment-btn" data-task-id="' + esc(t.id) + '" data-ver="' + esc(t.version || 1) + '">发送</button>' +
+                    '</div>' +
+                    (canOp
+                      ? '<select id="pRole-' + esc(t.id) + '">' + roleOpts + '</select>' +
+                        '<input id="pNote-' + esc(t.id) + '" placeholder="应急解锁原因或裁决意见" />' +
+                        '<div class="row">' +
+                          '<button class="sm op-unlock" data-task-id="' + esc(t.id) + '">强制解锁</button>' +
+                          '<button class="primary sm op-approve" data-task-id="' + esc(t.id) + '">裁决解封</button>' +
+                          '<button class="danger sm op-reject" data-task-id="' + esc(t.id) + '">作废取消</button>' +
+                        '</div>'
+                      : '') +
+                  '</div>'
+                : '') +
+            '</div>';
+          }).join('');
+
+          content.querySelectorAll('.toggle-op-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const tid = btn.dataset.taskId;
+              ui.expandedTaskId = ui.expandedTaskId === tid ? null : tid;
+              render();
+            });
+          });
+          content.querySelectorAll('.send-comment-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const tid = btn.dataset.taskId;
+              const ver = Number(btn.dataset.ver);
+              const body = document.getElementById('pComment-' + tid)?.value.trim();
+              if (!body) return;
+              try {
+                await orca.plugin.request('team-hub.addComment', {
+                  projectId: ui.selectedProjectId,
+                  taskId: tid,
+                  body,
+                  expectedVersion: ver,
+                });
+                showNotice('已发送留言');
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.op-unlock').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const tid = btn.dataset.taskId;
+              try {
+                const reassignRole = document.getElementById('pRole-' + tid)?.value || null;
+                const reason = document.getElementById('pNote-' + tid)?.value.trim() || 'Orca 面板强制解锁';
+                await orca.plugin.request('team-hub.forceUnlock', {
+                  projectId: ui.selectedProjectId,
+                  taskId: tid,
+                  reason,
+                  reassignRole,
+                  resetRetries: true,
+                });
+                ui.expandedTaskId = null;
+                showNotice('已强制解锁 ' + tid);
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.op-approve').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const tid = btn.dataset.taskId;
+              try {
+                const reassignRole = document.getElementById('pRole-' + tid)?.value || null;
+                const ruling = document.getElementById('pNote-' + tid)?.value.trim() || 'Orca 面板解封复工';
+                await orca.plugin.request('team-hub.arbitrate', {
+                  projectId: ui.selectedProjectId,
+                  taskId: tid,
+                  decision: 'approve_unblock',
+                  ruling,
+                  reassignRole,
+                  resetRetries: true,
+                });
+                ui.expandedTaskId = null;
+                showNotice('已裁决解封 ' + tid);
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+          content.querySelectorAll('.op-reject').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const tid = btn.dataset.taskId;
+              try {
+                const ruling = document.getElementById('pNote-' + tid)?.value.trim() || 'Orca 面板作废取消';
+                await orca.plugin.request('team-hub.arbitrate', {
+                  projectId: ui.selectedProjectId,
+                  taskId: tid,
+                  decision: 'reject_cancel',
+                  ruling,
+                });
+                ui.expandedTaskId = null;
+                showNotice('已作废取消 ' + tid);
+                await loadAll();
+              } catch (err) {
+                showNotice(err?.message || String(err), true);
+              }
+            });
+          });
+        } else {
+          const decs = ui.board.decisions || [];
+          if (decs.length === 0) {
+            content.innerHTML = '<div class="empty">暂无架构规范或历史否决记录</div>';
+            return;
+          }
+          content.innerHTML = decs.map(d => {
+            const isVeto = d.decision_type === 'VETO';
+            return '<div class="card ' + (isVeto ? 'alert' : '') + '">' +
+              '<div class="between">' +
+                '<span class="mono muted">' + esc(d.id) + '</span>' +
+                '<span class="pill ' + (isVeto ? 'danger' : '') + '">' + esc(d.decision_type) + '</span>' +
+              '</div>' +
+              '<div><strong>' + esc(d.title) + '</strong></div>' +
+              '<div class="muted">' + esc(d.rationale) + '</div>' +
+              (d.forbidden_pattern ? '<div class="mono" style="color:var(--orca-destructive,#e5484d)">禁止: ' + esc(d.forbidden_pattern) + '</div>' : '') +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      const layoutButtons = document.querySelectorAll('#worktreeLayoutActions button[data-layout]');
+      layoutButtons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (ui.changingWorktreeLayout) return;
+          ui.changingWorktreeLayout = true;
+          layoutButtons.forEach(button => { button.disabled = true; });
+          const originalText = btn.textContent;
+          btn.textContent = '更新中…';
+          try {
+            const res = await orca.plugin.request('team-hub.setWorktreeLayout', {
+              layout: btn.dataset.layout,
+            }, { timeoutMs: 90000 });
+            const changed = res.projects.reduce((total, project) => total + (project.changed || 0), 0);
+            const unchanged = res.projects.reduce((total, project) => total + (project.unchanged || 0), 0);
+            const issues = res.projects.flatMap(project => project.error
+              ? [project.name + '（' + project.error + '）']
+              : [...project.skipped, ...project.failed].map(item => project.name + ' · ' + item.role + '（' + item.reason + '）'));
+            const label = res.layout === 'grouped' ? '按总控分组' : '恢复平级';
+            const summary = label + ' · 检查 ' + res.projects.length + ' 个团队，更新 ' + changed + ' 个工作区，' + unchanged + ' 个已符合';
+            showNotice(issues.length ? summary + '。待处理 ' + issues.join('、') : summary, issues.length > 0);
+          } catch (err) {
+            showNotice('工作区层级更新失败（' + (err?.message || String(err)) + '）', true);
+          } finally {
+            ui.changingWorktreeLayout = false;
+            btn.textContent = originalText;
+            layoutButtons.forEach(button => { button.disabled = false; });
+          }
+        });
+      });
+
+      document.getElementById('newProjBtn').addEventListener('click', () => {
+        ui.showWizard = !ui.showWizard;
+        ui.showDelProjConfirm = false;
+        renderDeleteProjectConfirm();
+        renderWizard();
+      });
+      document.getElementById('delProjBtn').addEventListener('click', () => {
+        ui.showDelProjConfirm = !ui.showDelProjConfirm;
+        ui.showWizard = false;
+        renderWizard();
+        renderDeleteProjectConfirm();
+      });
+      document.getElementById('projectSelect').addEventListener('change', (e) => {
+        ui.selectedProjectId = e.target.value;
+        ui.expandedTaskId = null;
+        ui.expandedRole = null;
+        ui.showAddCustom = false;
+        ui.showDelProjConfirm = false;
+        ui.confirmDelRole = null;
+        ui.confirmBulkClean = false;
+        ui.confirmDelSessionId = null;
+        void loadAll().then(() => {
+          if (ui.tab === 'sessions') void loadSessionsTab();
+        });
+      });
+      document.getElementById('refreshBtn').addEventListener('click', async () => {
+        await loadAll();
+        if (ui.tab === 'sessions') await loadSessionsTab();
+        showNotice('已刷新项目与实时对话状态');
+      });
+      document.getElementById('sweepBtn').addEventListener('click', async () => {
+        await orca.plugin.request('team-hub.sweep', { projectId: ui.selectedProjectId || '' });
+        showNotice('已完成超时租约回收');
+        await loadAll();
+      });
+      document.getElementById('openWebBtn').addEventListener('click', async () => {
+        if (orca.shell && typeof orca.shell.openExternal === 'function') {
+          await orca.shell.openExternal(ui.webBoardUrl);
+        }
+      });
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.tab = btn.dataset.tab;
+          ui.confirmBulkClean = false;
+          ui.confirmDelSessionId = null;
+          document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+          if (ui.tab === 'sessions') {
+            void loadSessionsTab();
+          } else {
+            render();
+          }
+        });
+      });
+
+      if (orca.plugin && typeof orca.plugin.on === 'function') {
+        orca.plugin.on('team-hub.updated', () => scheduleBackgroundRefresh());
+      }
+      if (typeof orca.on === 'function') {
+        orca.on('workspace.changed', () => scheduleBackgroundRefresh());
+        orca.on('agent.status.changed', () => scheduleBackgroundRefresh());
+        orca.on('theme', () => {});
+      }
+
+      void loadAll({ background: false });
+    </script>
+  </body>
+</html>

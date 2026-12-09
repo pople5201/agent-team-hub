@@ -1,0 +1,123 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "publisher": "localdev",
+  "id": "team-hub",
+  "name": "Team-Hub",
+  "version": "1.0.0",
+  "description": "Multi-model 3-tier team orchestration ledger (Lead, PM, Claude UI, Codex BE, Grok Core, AGY SEO) with SQLite WAL state machine.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "pluginApi": 1,
+  "main": "src/plugin/worker.js",
+  "contributes": {
+    "mcpServers": [
+      {
+        "name": "team-hub",
+        "command": "node",
+        "args": [
+          "--no-warnings",
+          "-e",
+          "import('node:os').then(async({default:o})=>{const p=await import('node:path'),u=await import('node:url'),h=process.env.TEAM_HUB_HOME||p.join(o.homedir(),'.team-hub'),m=await import(u.pathToFileURL(p.join(h,'mcp-entry.mjs')).href);if(typeof m.startStdioServer==='function')m.startStdioServer();})"
+        ]
+      }
+    ],
+    "panels": [
+      {
+        "id": "board",
+        "title": "Team-Hub",
+        "icon": "layers",
+        "entry": "src/plugin/panel.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "team-hub.status",
+        "title": "Team-Hub: Show Team Status Summary",
+        "when": "global"
+      },
+      {
+        "id": "team-hub.sweep",
+        "title": "Team-Hub: Sweep Expired Task Leases",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "team-hub-summary",
+        "text": "Team-Hub",
+        "icon": "layers",
+        "tone": "neutral",
+        "tooltip": "Team-Hub Multi-Model Orchestration Ledger",
+        "command": "team-hub.status"
+      }
+    ],
+    "settings": [
+      {
+        "key": "autoStartWebBoard",
+        "title": "Auto-start Local Web Board",
+        "description": "Automatically host the local multi-project Web Board on 127.0.0.1:3888 while Orca is running.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "autoWakeOnHandoff",
+        "title": "Auto-wake Members on Handoff Events",
+        "description": "Automatically wakes downstream PM/worker/lead roles within ~2s on Epic creation, task creation, submission, rejection, merge, escalation, or notify_role (strictly excludes agy_seo and manual_only roles).",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "webBoardUrl",
+        "title": "Local Web Board URL",
+        "description": "Local Team-Hub daemon URL opened when launching the full web dashboard.",
+        "type": "string",
+        "default": "http://127.0.0.1:3888"
+      },
+      {
+        "key": "refreshIntervalSec",
+        "title": "Status Bar Refresh Interval (seconds)",
+        "description": "Polling interval for updating the Orca status bar badge.",
+        "type": "integer",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 300
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ]
+}

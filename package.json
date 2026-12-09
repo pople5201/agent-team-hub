@@ -1,0 +1,42 @@
+{
+  "name": "team-hub",
+  "version": "1.0.0",
+  "description": "Local-first multi-model 3-tier AI dev team orchestration ledger (Lead / PM / Functional Workers) built on SQLite WAL, Git Worktrees, Stdio MCP, Orca v2 plugin, and a zero-build Web Board.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "ai-agents",
+    "multi-agent",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini",
+    "git-worktree",
+    "sqlite",
+    "orca"
+  ],
+  "bin": {
+    "team-hub-mcp": "./src/mcp/server.js",
+    "team-hub-daemon": "./src/daemon/web-server.js"
+  },
+  "scripts": {
+    "mcp": "node --no-warnings src/mcp/server.js",
+    "daemon": "node --no-warnings src/daemon/web-server.js",
+    "test": "node --no-warnings --test tests/engine.test.js",
+    "validate:orca": "orca plugin validate .",
+    "sync:github": "./scripts/sync-github.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pople5201/agent-team-hub.git"
+  },
+  "homepage": "https://github.com/pople5201/agent-team-hub#readme",
+  "bugs": {
+    "url": "https://github.com/pople5201/agent-team-hub/issues"
+  },
+  "license": "MIT"
+}

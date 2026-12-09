@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "team-hub": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "/path/to/team-hub/src/mcp/server.js"
+      ]
+    },
+    "lead-readonly": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "/path/to/team-hub/extras/web-lead-proxy/lead-readonly-mcp.mjs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify built-in node:sqlite
+        run: node --no-warnings -e "import('node:sqlite').then(() => console.log('node:sqlite OK'))"
+
+      - name: Check zero console.log in core & mcp
+        run: |
+          if grep -rn "console\.log(" src/core src/mcp; then
+            echo "ERROR: console.log is forbidden in src/core and src/mcp (stdout is reserved for MCP JSON-RPC)."
+            exit 1
+          fi
+
+      - name: Run privacy & secret leak guard
+        run: ./scripts/sync-github.sh --check-only
+
+      - name: Run automated test suite
+        run: npm test

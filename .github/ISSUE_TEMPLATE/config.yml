@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 开放式架构交流 & 实战经验分享
+    url: https://github.com/pople5201/agent-team-hub/discussions
+    about: 一起探讨多 Agent 团队协作的最佳实践、踩坑记录与演进方向

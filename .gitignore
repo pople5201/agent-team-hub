@@ -1,0 +1,11 @@
+.orca/
+.DS_Store
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+.local/
+extras/web-lead-proxy/mcp-lead-config.json
