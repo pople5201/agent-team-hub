@@ -2,18 +2,18 @@
   <img src="docs/assets/hero-banner.png" alt="Team-Hub — Multi-Model AI Dev Team Orchestration Ledger" width="100%" />
 
   <h1>Team-Hub</h1>
-  <p><strong>Local-First, Plug-and-Play Multi-Model 3-Tier AI Dev Team Orchestration Ledger</strong></p>
+  <p><strong>An <a href="https://github.com/stablyai/orca">Orca</a> Plugin for Orchestrating Local-First, Multi-Model 3-Tier AI Dev Teams</strong></p>
   <p>
-    <code>Lead → PM → Functional Workers</code> · SQLite WAL State Machine · Git Worktree Isolation · Native Stdio MCP · Orca v2 Plugin &amp; Web Board
+    <code>Orca v2 Plugin</code> · <code>Lead → PM → Functional Workers</code> · SQLite WAL State Machine · Git Worktree Isolation · Native Stdio MCP &amp; Web Board
   </p>
 
   <p>
+    <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/badge/Built%20for-Orca%20%3E%3D1.4.276-6366f1?style=flat-square" alt="Built for Orca >=1.4.276" /></a>
     <a href="https://github.com/pople5201/agent-team-hub/releases"><img src="https://img.shields.io/github/v/release/pople5201/agent-team-hub?style=flat-square&color=4f46e5" alt="GitHub Release" /></a>
     <a href="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml"><img src="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1.svg?style=flat-square" alt="License: MIT" /></a>
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >=22.5" />
     <img src="https://img.shields.io/badge/Dependencies-Zero%20Native%20Deps-0ea5e9?style=flat-square" alt="Zero Dependencies" />
-    <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio-8b5cf6?style=flat-square" alt="MCP Stdio" />
     <img src="https://img.shields.io/badge/PRs%20%26%20Feedback-Welcome-f59e0b?style=flat-square" alt="PRs Welcome" />
   </p>
 
@@ -21,6 +21,10 @@
     <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://github.com/pople5201/agent-team-hub/releases">Releases</a> · <a href="https://github.com/pople5201/agent-team-hub/discussions">Discussions</a>
   </p>
 </div>
+
+> [!IMPORTANT]
+> **Host Requirement**: **Team-Hub is an [Orca](https://github.com/stablyai/orca) (`>= 1.4.276`) v2 plugin** built, run, and battle-tested on the Orca desktop host — not a standalone desktop app.  
+> Full orchestration features (sidebar control panel, automatic worktree hierarchy grouping, primary-session reuse, ~2s handoff auto-wake, and session management) require Orca. Without Orca, you can only run the underlying Stdio MCP ledger and standalone Web Board manually (see [Mode Comparison](#prerequisites--modes)).
 
 ---
 
@@ -104,12 +108,20 @@ flowchart LR
 
 ## ⚡ 30-Second Plug-and-Play Quick Start
 
-### Prerequisites
+### Prerequisites & Modes
 
-- **Node.js `>= 22.5.0`** (uses built-in `node:sqlite`, zero `npm install` needed)
-- **Git**
+- **Primary Host (Recommended / Battle-Tested)**: [**Orca**](https://github.com/stablyai/orca) `>= 1.4.276` (macOS / Linux)
+- **Runtime**: **Node.js `>= 22.5.0`** (uses built-in `node:sqlite`, zero `npm install` needed) + **Git**
 
-### Option A: Orca Plugin (Recommended · Zero Extra Config)
+| Capability | Orca Plugin Mode (Primary · Full) | Without Orca (Lite · Ledger Only) |
+| :--- | :---: | :---: |
+| SQLite WAL ledger + 11 Stdio MCP tools | ✅ | ✅ |
+| Full-screen local Web Board (`127.0.0.1:3888`) | ✅ Auto-hosted | ✅ Manual `npm run daemon` |
+| Orca sidebar panel + auto worktree hierarchy grouping | ✅ | ❌ |
+| ~2s handoff auto-wake + single primary session reuse | ✅ | ❌ (manual handoffs) |
+| Live Agent/model discovery + unified session manager | ✅ | ❌ |
+
+### Option A: Install into Orca (Primary · Full Experience)
 
 ```bash
 git clone https://github.com/pople5201/agent-team-hub.git
@@ -119,7 +131,9 @@ cd agent-team-hub
 
 This single script runs the test suite, generates the portable `~/.team-hub/mcp-entry.mjs` launcher, syncs `SKILL.md` to your local agent skill homes, registers the Orca v2 plugin, and hosts the local Web Board at `http://127.0.0.1:3888`. Open **Team-Hub** in Orca's sidebar and click **`+ 建项目`** to scaffold a multi-role team on any Git repo.
 
-### Option B: Standalone (Claude Code / Codex / Cursor — No Orca Required)
+### Option B: Ledger + Web Board Only (Without Orca · Lite Mode)
+
+If you don't use Orca yet, you can still attach the underlying Stdio MCP ledger to Claude Code / Codex / Cursor and run the local Web Board manually (**note: sidebar UI, auto-wake, and session management are Orca-only**):
 
 ```bash
 git clone https://github.com/pople5201/agent-team-hub.git

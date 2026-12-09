@@ -1,7 +1,7 @@
 {
   "name": "team-hub",
   "version": "1.0.0",
-  "description": "Local-first multi-model 3-tier AI dev team orchestration ledger (Lead / PM / Functional Workers) built on SQLite WAL, Git Worktrees, Stdio MCP, Orca v2 plugin, and a zero-build Web Board.",
+  "description": "An Orca (>=1.4.276) v2 plugin for orchestrating local-first multi-model 3-tier AI dev teams (Lead / PM / Functional Workers) via SQLite WAL, Git Worktrees, Stdio MCP, and a zero-build Web Board.",
   "type": "module",
   "engines": {
     "node": ">=22.5.0"

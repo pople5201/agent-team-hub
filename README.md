@@ -2,18 +2,18 @@
   <img src="docs/assets/hero-banner.png" alt="Team-Hub — Multi-Model AI Dev Team Orchestration Ledger" width="100%" />
 
   <h1>Team-Hub</h1>
-  <p><strong>开箱即用的本地优先 · 多模型三层 AI 研发团队编排账本</strong></p>
+  <p><strong>基于 <a href="https://github.com/stablyai/orca">Orca</a> 构建的多模型三层 AI 研发团队编排插件</strong></p>
   <p>
-    <code>Lead → PM → 多职能 Workers</code> · SQLite WAL 状态机 · Git Worktree 物理隔离 · 原生 Stdio MCP · Orca v2 插件 &amp; 全屏 Web 看板
+    <code>Orca v2 Plugin</code> · <code>Lead → PM → 多职能 Workers</code> · SQLite WAL 状态机 · Git Worktree 物理隔离 · 原生 Stdio MCP &amp; 全屏 Web 看板
   </p>
 
   <p>
+    <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/badge/Built%20for-Orca%20%3E%3D1.4.276-6366f1?style=flat-square" alt="Built for Orca >=1.4.276" /></a>
     <a href="https://github.com/pople5201/agent-team-hub/releases"><img src="https://img.shields.io/github/v/release/pople5201/agent-team-hub?style=flat-square&color=4f46e5" alt="GitHub Release" /></a>
     <a href="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml"><img src="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1.svg?style=flat-square" alt="License: MIT" /></a>
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >=22.5" />
     <img src="https://img.shields.io/badge/Dependencies-Zero%20Native%20Deps-0ea5e9?style=flat-square" alt="Zero Dependencies" />
-    <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio-8b5cf6?style=flat-square" alt="MCP Stdio" />
     <img src="https://img.shields.io/badge/PRs%20%26%20Ideas-Welcome-f59e0b?style=flat-square" alt="PRs Welcome" />
   </p>
 
@@ -21,6 +21,10 @@
     <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/pople5201/agent-team-hub/releases">版本发布 (Releases)</a> · <a href="https://github.com/pople5201/agent-team-hub/discussions">架构讨论 (Discussions)</a>
   </p>
 </div>
+
+> [!IMPORTANT]
+> **运行宿主说明**：**Team-Hub 是一个基于 [Orca](https://github.com/stablyai/orca)（`>= 1.4.276`）开发、运行与实战调试的插件**，并非独立桌面客户端。  
+> 完整编排体验（侧边栏团队控制面板、Worktree 自动层级分组、主会话长期复用、工单流转 2 秒自动唤醒、会话管理与多模型调度）均依赖 Orca 运行环境；脱离 Orca 仅可使用底层的 Stdio MCP 账本与手动 Web 看板（见下方 [能力边界对照](#环境要求与运行模式说明)）。
 
 ---
 
@@ -129,13 +133,20 @@ stateDiagram-v2
 
 ## ⚡ 30 秒开箱即用
 
-### 环境要求
+### 环境要求与运行模式说明
 
-- **Node.js `>= 22.5.0`**（直接使用内置 `node:sqlite`，**零 `npm install`、零原生编译**）
-- **Git**（用于 Worktree 隔离与分支合并）
-- **macOS / Linux**（推荐搭配 [Orca](https://github.com/stablyai/orca) 使用完整插件体验，也可脱离 Orca 独立用于 Claude Code / Codex / Cursor）
+- **宿主环境（推荐/主调试环境）**：[**Orca**](https://github.com/stablyai/orca) `>= 1.4.276`（macOS / Linux）
+- **运行时**：**Node.js `>= 22.5.0`**（直接使用内置 `node:sqlite`，**零 `npm install`、零原生编译**）+ **Git**
 
-### 方式一：Orca 一键安装（推荐 · 开箱即用）
+| 能力模块 | Orca 插件模式（主推 · 完整体验） | 脱离 Orca 独立模式（精简 · 仅底层账本） |
+| :--- | :---: | :---: |
+| SQLite WAL 状态机账本 + 11 个 Stdio MCP 工具 | ✅ | ✅ |
+| 本地全屏 Web 看板（`127.0.0.1:3888`） | ✅ 自动托管 | ✅ 需手动 `npm run daemon` |
+| Orca 侧边栏团队编排面板 + Worktree 自动层级分组 | ✅ | ❌ |
+| 工单流转 ~2s 自动唤醒下游角色 + 单主会话长期复用 | ✅ | ❌（需手动在各终端切换触发） |
+| 实时探测已安装 Agent / 模型 + 统一会话管理 | ✅ | ❌ |
+
+### 方式一：安装到 Orca（主推 · 完整开箱体验）
 
 ```bash
 git clone https://github.com/pople5201/agent-team-hub.git
@@ -152,7 +163,9 @@ cd agent-team-hub
 > 首次安装 `trusted-worker` 插件时，若 Orca 安全门禁输出确认指纹，按提示补执行 `./scripts/install.sh --approve <fingerprint>` 即可。
 > 安装完成后，在 Orca 左侧栏打开 **Team-Hub**，点击 **`+ 建项目`** 选择任意本地 Git 仓库和模板，即可一键拉起整套多角色 Worktree 团队！
 
-### 方式二：脱离 Orca 独立运行（Claude Code / Codex / Cursor）
+### 方式二：仅单独使用底层 MCP 账本 + Web 看板（无 Orca，精简模式）
+
+如果你暂时没有安装 Orca，也可以仅用底层的 SQLite WAL 账本、Stdio MCP（接入 Claude Code / Codex / Cursor）与手动启动的 Web 看板（**注意：不包含侧边栏插件、自动唤醒与会话编排能力**）：
 
 ```bash
 git clone https://github.com/pople5201/agent-team-hub.git
