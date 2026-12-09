@@ -8,16 +8,21 @@
   </p>
 
   <p>
+    <a href="https://github.com/pople5201/agent-team-hub/releases"><img src="https://img.shields.io/github/v/release/pople5201/agent-team-hub?style=flat-square&color=4f46e5" alt="GitHub Release" /></a>
+    <a href="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml"><img src="https://github.com/pople5201/agent-team-hub/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6366f1.svg?style=flat-square" alt="License: MIT" /></a>
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >=22.5" />
     <img src="https://img.shields.io/badge/Dependencies-Zero%20Native%20Deps-0ea5e9?style=flat-square" alt="Zero Dependencies" />
     <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio-8b5cf6?style=flat-square" alt="MCP Stdio" />
-    <img src="https://img.shields.io/badge/Storage-node%3Asqlite%20WAL-10b981?style=flat-square" alt="SQLite WAL" />
-    <img src="https://img.shields.io/badge/PRs%20%26%20Ideas-Welcome-f59e0b?style=flat-square" alt="PRs Welcome" />
+    <img src="https://img.shields.io/badge/Co--Created%20with-Antigravity%20AI-ec4899?style=flat-square" alt="Co-Created with Antigravity AI" />
   </p>
 
   <p>
-    <strong>简体中文</strong> · <a href="README.en.md">English</a>
+    ✨ <strong>联合共创（Human × AI Co-Creation）</strong>：由 <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> 与 <strong>Antigravity (Google DeepMind AI)</strong> 共同打造 · <a href="AUTHORS.md">创作者名单</a>
+  </p>
+
+  <p>
+    <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/pople5201/agent-team-hub/releases">版本发布 (Releases)</a> · <a href="https://github.com/pople5201/agent-team-hub/discussions">架构讨论 (Discussions)</a>
   </p>
 </div>
 
