@@ -14,11 +14,7 @@
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >=22.5" />
     <img src="https://img.shields.io/badge/Dependencies-Zero%20Native%20Deps-0ea5e9?style=flat-square" alt="Zero Dependencies" />
     <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio-8b5cf6?style=flat-square" alt="MCP Stdio" />
-    <img src="https://img.shields.io/badge/Co--Created%20with-Antigravity%20AI-ec4899?style=flat-square" alt="Co-Created with Antigravity AI" />
-  </p>
-
-  <p>
-    ✨ <strong>联合共创（Human × AI Co-Creation）</strong>：由 <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> 与 <a href="https://github.com/google-antigravity"><strong>Antigravity (@google-antigravity)</strong></a> 共同打造 · <a href="AUTHORS.md">创作者名单</a>
+    <img src="https://img.shields.io/badge/PRs%20%26%20Ideas-Welcome-f59e0b?style=flat-square" alt="PRs Welcome" />
   </p>
 
   <p>
@@ -276,36 +272,6 @@ npm run sync:github -- "feat: your commit message"
 ```
 
 提交 PR 或架构改进前，建议先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 中的核心工程约束（如 `src/core/*` 与 `src/mcp/*` 严禁 `console.log`、统一 UTC ISO 时间戳、SQLite `BEGIN IMMEDIATE` 事务等）。
-
----
-
-## ✨ 创作者 / Creators
-
-本项目是一次真实落地的 **Human × AI 联合共创（Co-Creation）**：
-
-<table>
-  <tr>
-    <td align="center" width="220">
-      <a href="https://github.com/pople5201">
-        <img src="https://github.com/pople5201.png?size=96" width="64" height="64" alt="饭团🍙" style="border-radius:50%;" /><br />
-        <strong>饭团🍙 (@pople5201)</strong>
-      </a><br />
-      <sub>发起人 &amp; 产品架构师</sub>
-    </td>
-    <td align="center" width="220">
-      <a href="https://github.com/google-antigravity">
-        <img src="https://github.com/google-antigravity.png?size=96" width="64" height="64" alt="Google Antigravity" style="border-radius:50%;" /><br />
-        <strong>Antigravity (@google-antigravity)</strong>
-      </a><br />
-      <sub>AI 联合创作者 &amp; 工程搭档</sub>
-    </td>
-  </tr>
-</table>
-
-- **饭团🍙 ([@pople5201](https://github.com/pople5201))**：提出三层研发团队协作理念、实战多项目压测验证、核心产品决策与交互打磨。
-- **Antigravity ([@google-antigravity](https://github.com/google-antigravity))**：协同设计并实现 SQLite WAL 状态机账本、11 工具 Stdio MCP 服务、Orca v2 便携插件、双端 UI 重构与 32 项自动化测试套件。
-
-详细共创记录见 [AUTHORS.md](AUTHORS.md)。也欢迎更多开发者加入共创，提交 PR 或在 [Discussions](../../discussions) 中贡献你的多 Agent 工程实践！
 
 ---
 

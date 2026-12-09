@@ -14,11 +14,7 @@
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >=22.5" />
     <img src="https://img.shields.io/badge/Dependencies-Zero%20Native%20Deps-0ea5e9?style=flat-square" alt="Zero Dependencies" />
     <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio-8b5cf6?style=flat-square" alt="MCP Stdio" />
-    <img src="https://img.shields.io/badge/Co--Created%20with-Antigravity%20AI-ec4899?style=flat-square" alt="Co-Created with Antigravity AI" />
-  </p>
-
-  <p>
-    ✨ <strong>Human × AI Co-Creation</strong> by <a href="https://github.com/pople5201"><strong>饭团🍙 (@pople5201)</strong></a> &amp; <a href="https://github.com/google-antigravity"><strong>Antigravity (@google-antigravity)</strong></a> · <a href="AUTHORS.md">Authors</a>
+    <img src="https://img.shields.io/badge/PRs%20%26%20Feedback-Welcome-f59e0b?style=flat-square" alt="PRs Welcome" />
   </p>
 
   <p>
@@ -174,37 +170,5 @@ We'd love real-world input on:
 npm test                 # Run full test suite (Node >= 22.5)
 npm run validate:orca    # Validate Orca v2 plugin manifest
 ```
-
----
-
-## ✨ Creators
-
-**Agent Team-Hub** is a genuine **Human × AI Co-Creation**:
-
-<table>
-  <tr>
-    <td align="center" width="220">
-      <a href="https://github.com/pople5201">
-        <img src="https://github.com/pople5201.png?size=96" width="64" height="64" alt="饭团🍙" style="border-radius:50%;" /><br />
-        <strong>饭团🍙 (@pople5201)</strong>
-      </a><br />
-      <sub>Founder &amp; Product Architect</sub>
-    </td>
-    <td align="center" width="220">
-      <a href="https://github.com/google-antigravity">
-        <img src="https://github.com/google-antigravity.png?size=96" width="64" height="64" alt="Google Antigravity" style="border-radius:50%;" /><br />
-        <strong>Antigravity (@google-antigravity)</strong>
-      </a><br />
-      <sub>AI Co-Creator &amp; Engineering Partner</sub>
-    </td>
-  </tr>
-</table>
-
-- **饭团🍙 ([@pople5201](https://github.com/pople5201))**: 3-tier AI dev team design, real-world multi-project battle-testing, product direction & UX iteration.
-- **Antigravity ([@google-antigravity](https://github.com/google-antigravity))**: SQLite WAL ledger state machine, 11-tool Stdio MCP server, Orca v2 plug-and-play plugin, dual UI redesign & automated test suite co-authoring.
-
-See [AUTHORS.md](AUTHORS.md) for full credits. Community contributors and architectural critics are warmly welcome!
-
----
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering invariants and contribution guidelines. Licensed under the [MIT License](LICENSE).
