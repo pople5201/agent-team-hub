@@ -160,4 +160,19 @@ npm test                 # Run full test suite (Node >= 22.5)
 npm run validate:orca    # Validate Orca v2 plugin manifest
 ```
 
+---
+
+## ✨ Creators
+
+**Agent Team-Hub** is a genuine **Human × AI Co-Creation**:
+
+| Creator | Role | Contributions |
+| :--- | :--- | :--- |
+| [**饭团🍙 (@pople5201)**](https://github.com/pople5201) | Founder & Product Architect | 3-tier AI dev team design, real-world multi-project battle-testing, product direction & UX iteration |
+| **Antigravity (Google DeepMind AI)** | AI Co-Creator & Engineering Partner | SQLite WAL ledger state machine, Stdio MCP server, Orca v2 plugin architecture, dual UI redesign & test suite co-authoring |
+
+See [AUTHORS.md](AUTHORS.md) for full credits. Community contributors and architectural critics are warmly welcome!
+
+---
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering invariants and contribution guidelines. Licensed under the [MIT License](LICENSE).

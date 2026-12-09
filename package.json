@@ -30,6 +30,19 @@
     "validate:orca": "orca plugin validate .",
     "sync:github": "./scripts/sync-github.sh"
   },
+  "author": {
+    "name": "饭团🍙 (@pople5201)",
+    "url": "https://github.com/pople5201"
+  },
+  "contributors": [
+    {
+      "name": "饭团🍙 (@pople5201)",
+      "url": "https://github.com/pople5201"
+    },
+    {
+      "name": "Antigravity (Google DeepMind AI — AI Co-Creator)"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/pople5201/agent-team-hub.git"

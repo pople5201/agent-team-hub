@@ -264,6 +264,19 @@ npm run sync:github -- "feat: your commit message"
 
 ---
 
+## ✨ 创作者 / Creators
+
+本项目是一次真实落地的 **Human × AI 联合共创（Co-Creation）**：
+
+| 创作者 | 角色 | 主要贡献 |
+| :--- | :--- | :--- |
+| [**饭团🍙 (@pople5201)**](https://github.com/pople5201) | 发起人 & 产品架构师 | 提出三层研发团队协作理念、实战多项目压测验证、核心产品决策与交互打磨 |
+| **Antigravity (Google DeepMind AI)** | AI 联合创作者 & 工程搭档 | SQLite WAL 状态机账本、Stdio MCP 服务、Orca v2 插件架构、双端 UI 重构与自动化测试套件协同实现 |
+
+详细共创记录见 [AUTHORS.md](AUTHORS.md)。也欢迎更多开发者加入共创，提交 PR 或在 [Discussions](../../discussions) 中贡献你的多 Agent 工程实践！
+
+---
+
 ## 📄 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。如果它帮你的多 Agent 协作少踩了一点坑，欢迎点个 ⭐ Star，更欢迎把你的改进想法写进 Issues / Discussions！
