@@ -271,6 +271,21 @@ describe('1. Engineering hard constraints & manifest invariants', () => {
     }
   });
 
+  test('panel.html parses cleanly and never passes undefined properties to Orca z.json() plugin.request payloads', async () => {
+    const { Script } = await import('node:vm');
+    const html = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'plugin', 'panel.html'), 'utf8');
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+    assert.ok(scripts.length >= 1, 'panel.html must contain at least one script block');
+    scripts.forEach((code, idx) => new Script(code, { filename: `panel.html#script${idx}` }));
+    const saveFnMatch = html.match(/async function saveMemberForm[\s\S]*?content\.querySelectorAll\('\.save-launch-btn'\)/);
+    assert.ok(saveFnMatch, 'saveMemberForm handler must exist');
+    assert.equal(
+      /\bundefined\b/.test(saveFnMatch[0]),
+      false,
+      'saveMemberForm must never emit undefined object properties (rejected by Orca z.json() IPC validator)'
+    );
+  });
+
   test('orca-plugin.json strictly follows v2 schema rules and avoids reserved identifiers', () => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(PROJECT_ROOT, 'orca-plugin.json'), 'utf8')

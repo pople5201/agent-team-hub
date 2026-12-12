@@ -88,14 +88,17 @@
       }
       button.sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; font-weight: 500; }
       .notice {
+        position: sticky;
+        top: 8px;
+        z-index: 60;
         padding: 8px 10px;
         border-radius: var(--th-radius-sm);
-        border: 1px solid color-mix(in srgb, var(--th-accent) 30%, var(--orca-border));
+        border: 1px solid color-mix(in srgb, var(--th-accent) 35%, var(--orca-border));
         border-left: 3px solid var(--th-accent);
-        background: color-mix(in srgb, var(--th-accent) 7%, var(--orca-card));
+        background: color-mix(in srgb, var(--th-accent) 9%, var(--orca-card));
         font-size: 11px;
         font-weight: 500;
-        box-shadow: var(--th-shadow-xs);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
       }
       .notice.err {
         border-color: color-mix(in srgb, var(--th-danger) 35%, var(--orca-border));
@@ -484,7 +487,11 @@
         el.className = 'notice' + (isErr ? ' err' : '');
         el.hidden = false;
         clearTimeout(el._t);
-        el._t = setTimeout(() => { el.hidden = true; }, 4500);
+        el._t = setTimeout(() => { el.hidden = true; }, isErr ? 7000 : 4500);
+      }
+
+      function toJsonSafe(value) {
+        return value === undefined ? {} : JSON.parse(JSON.stringify(value));
       }
 
       function showProvisionNotice(text, layout) {
@@ -2073,18 +2080,18 @@
               btn.disabled = true;
               btn.textContent = '创建中…';
               try {
-                const added = await orca.plugin.request('team-hub.addMember', {
+                const added = await orca.plugin.request('team-hub.addMember', toJsonSafe({
                   projectId: ui.selectedProjectId,
                   role,
-                  label: mem?.label,
-                  description: mem?.description,
-                  manualOnly: mem?.manual_only,
-                  requiresScreenshot: mem?.requires_screenshot,
+                  label: mem?.label || role,
+                  description: mem?.description || '',
+                  manualOnly: Boolean(mem?.manual_only),
+                  requiresScreenshot: Boolean(mem?.requires_screenshot),
                   preferredAgent: mem?.preferred_agent || 'antigravity',
                   preferredModel: mem?.preferred_model || '',
                   preferredEffort: mem?.preferred_effort || '',
                   preferredSurface: mem?.preferred_surface || 'chat',
-                }, { timeoutMs: 30000 });
+                }), { timeoutMs: 30000 });
                 showProvisionNotice('已创建 ' + (mem?.label || role) + ' 工作区', added.worktree_layout);
                 await loadAll();
               } catch (err) {
@@ -2396,9 +2403,13 @@
               }
             });
           });
-          async function saveMemberForm(role, launchAfter) {
+          async function saveMemberForm(role, launchAfter, triggerBtn) {
+            const cardBtns = [...content.querySelectorAll('.save-member-btn[data-role="' + role + '"], .save-launch-btn[data-role="' + role + '"]')];
+            const origText = triggerBtn ? triggerBtn.textContent : '';
+            cardBtns.forEach(b => { b.disabled = true; });
+            if (triggerBtn) triggerBtn.textContent = launchAfter ? '保存并启动中…' : '保存中…';
             try {
-              const saved = await orca.plugin.request('team-hub.saveMemberProfile', {
+              const payload = {
                 projectId: ui.selectedProjectId,
                 role,
                 label: document.getElementById('mLabel-' + role)?.value.trim() || role,
@@ -2406,14 +2417,16 @@
                 preferredAgent: document.getElementById('mAgent-' + role)?.value || 'antigravity',
                 preferredModel: document.getElementById('mModelInput-' + role)?.value.trim() || '',
                 preferredEffort: document.getElementById('mEffort-' + role)?.value || '',
-                chatChannel: document.getElementById('mChatChannel-' + role)?.value || undefined,
-                webChatUrl: document.getElementById('mWebUrl-' + role) !== null
-                  ? document.getElementById('mWebUrl-' + role).value.trim()
-                  : undefined,
                 requiresScreenshot: Boolean(document.getElementById('mShot-' + role)?.checked),
                 manualOnly: false,
                 notes: document.getElementById('mNotes-' + role)?.value || '',
-              });
+              };
+              const chEl = document.getElementById('mChatChannel-' + role);
+              if (chEl && chEl.value) payload.chatChannel = chEl.value;
+              const webUrlEl = document.getElementById('mWebUrl-' + role);
+              if (webUrlEl !== null) payload.webChatUrl = webUrlEl.value.trim();
+
+              const saved = await orca.plugin.request('team-hub.saveMemberProfile', toJsonSafe(payload), { timeoutMs: 25000 });
               ui.expandedRole = null;
               if (launchAfter) {
                 const res = await orca.plugin.request('team-hub.launchMember', {
@@ -2426,16 +2439,18 @@
               } else {
                 showNotice('已保存 ' + role + ' 的模型与记忆配置');
               }
-              await loadAll();
+              await loadAll({ background: false });
             } catch (err) {
-              showNotice(err?.message || String(err), true);
+              showNotice('保存失败：' + (err?.message || String(err)), true);
+              cardBtns.forEach(b => { b.disabled = false; });
+              if (triggerBtn) triggerBtn.textContent = origText;
             }
           }
           content.querySelectorAll('.save-member-btn').forEach(btn => {
-            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, false));
+            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, false, btn));
           });
           content.querySelectorAll('.save-launch-btn').forEach(btn => {
-            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, true));
+            btn.addEventListener('click', () => void saveMemberForm(btn.dataset.role, true, btn));
           });
         } else if (ui.tab === 'sessions') {
           const sData = ui.sessionsData;
